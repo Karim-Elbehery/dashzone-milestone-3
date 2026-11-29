@@ -177,7 +177,13 @@ function PreviewFrame() {
   );
 }
 
-function RoleCard({ name, description, available = false }) {
+function RoleCard({
+  name,
+  description,
+  available = false,
+  loginHref,
+  registerHref,
+}) {
   return (
     <article className="flex flex-col rounded-[16px] border border-line bg-surface p-5">
       <div className="flex items-center justify-between gap-3">
@@ -195,13 +201,13 @@ function RoleCard({ name, description, available = false }) {
         {available ? (
           <>
             <Link
-              href="/partner/login"
+              href={loginHref}
               className="inline-flex h-10 items-center justify-center rounded-[8px] bg-action px-4 text-[14px] font-medium text-white transition-[background-color,transform] duration-150 ease-[var(--ease)] hover:-translate-y-px hover:bg-action-strong active:translate-y-px"
             >
               Log in
             </Link>
             <Link
-              href="/partner/register"
+              href={registerHref}
               className="inline-flex h-10 items-center justify-center rounded-[8px] border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 ease-[var(--ease)] hover:-translate-y-px hover:border-muted hover:bg-bg active:translate-y-px"
             >
               Create an account
@@ -336,6 +342,8 @@ export default function HomePage() {
                 name="Partner"
                 description="Your business, products and performance."
                 available
+                loginHref="/partner/login"
+                registerHref="/partner/register"
               />
               <RoleCard
                 name="Customer"
@@ -344,6 +352,9 @@ export default function HomePage() {
               <RoleCard
                 name="Rider"
                 description="Deliveries, availability and earnings."
+                available
+                loginHref="/rider/login"
+                registerHref="/rider/register"
               />
               <RoleCard
                 name="Admin"
