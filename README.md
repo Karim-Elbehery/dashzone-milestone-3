@@ -17,10 +17,10 @@ A web app on top of our Milestone 2 SQL Server database. The database is already
 
 ## How to run it
 
-1. In SQL Server, run the Milestone 2 database script (`sql/MS3_Database_Solution.sql`), then `sql/seed_data.sql`. The database is `LocalDeliveryMarketplace_Team_00`.
+1. In SQL Server, run the Milestone 2 database script (`sql/MS3_Database_Solution.sql`), then `sql/seed_data.sql`, then our helpers `sql/Team_117.sql`. The database is `LocalDeliveryMarketplace_Team_00`.
 2. Backend: `cd backend`, `python3 -m venv .venv`, `.venv/bin/pip install -r requirements.txt` (every version pinned; `requirements-lock.txt` is the full transitive lock), `cp .env.example .env` and set `DB_PASSWORD` to the SQL Server SA password, then `.venv/bin/python -m uvicorn main:app --port 8000 --reload`. Check it with `curl http://localhost:8000/health`. Run the test suite with `.venv/bin/python test_api.py` (100 checks, all passing).
 3. Frontend: `cd frontend`, `npm install`, `npm run dev`
-4. Test login: Super Admin, username `mona.hassan`, password `Pass@001`
+4. Test login: Super Admin, username `mona.hassan`, password `Pass@001`. Customer: username `ahmed.salem`, password `Pass@017`
 
 ## Who does what
 

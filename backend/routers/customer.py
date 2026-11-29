@@ -10,6 +10,12 @@ Two places where the contract and the SQL differ, handled here:
   successful checkout the new order is looked up in My_Order_History, and
   before cancelling the refund is read from My_Order_History
   (total_amount minus refunded_amount).
+
+Two helpers from sql/Team_117.sql (added by Eyad, read-only):
+- h_ProductCategories lists the categories a customer can browse by, so the
+  category is picked from a list instead of typed.
+- h_MyFavoriteBusinesses lists the customer's favorite businesses, so the
+  website can show them and say whether Toggle_Favorite added or removed one.
 """
 
 from datetime import datetime, timedelta
@@ -72,6 +78,16 @@ def _my_orders(customer_id: int):
 def _owns_order(customer_id: int, order_id: int):
     orders = _my_orders(customer_id)
     return next((o for o in orders if o["order_id"] == order_id), None)
+
+
+def _favorite_business_ids(customer_id: int):
+    rows = db.call_table_func("h_MyFavoriteBusinesses", (customer_id,))
+    return {r["business_id"] for r in rows}
+
+
+def _favorite_product_ids(customer_id: int):
+    rows = db.call_table_func("My_Favorites", (customer_id,))
+    return {r["product_id"] for r in rows}
 
 
 def _owns_suborder(customer_id: int, suborder_id: int) -> bool:
@@ -398,6 +414,13 @@ def search_businesses(keyword: str = Query(..., min_length=1), user=customer_onl
     return ok(rows, "Search results loaded.")
 
 
+@router.get("/customer/categories")
+def product_categories(user=customer_only):
+    rows = db.query_view("h_ProductCategories")
+    rows.sort(key=lambda r: str(r["category"]).lower())
+    return ok(rows, "Categories loaded.")
+
+
 @router.get("/customer/businesses/category")
 def businesses_by_category(
     category: str = Query(..., min_length=1),
@@ -421,11 +444,15 @@ def business_details(business_id: int, user=customer_only):
     ratings = db.query_view(
         "BusinessRatingsSummary", "business_id = ?", (business_id,)
     )
+    fav_products = _favorite_product_ids(user["user_id"])
+    for product in products:
+        product["is_favorite"] = product["product_id"] in fav_products
     return ok(
         {
             "details": details[0],
             "products": products,
             "rating": ratings[0] if ratings else None,
+            "is_favorite": business_id in _favorite_business_ids(user["user_id"]),
         },
         "Business loaded.",
     )
@@ -447,12 +474,13 @@ def toggle_favorite(body: FavoriteBody, user=customer_only):
                 -3: "You are not allowed to do this.",
             },
         )
-    # The procedure toggles without saying which way. For products the new
-    # state can be read back; there is no helper listing favorite businesses.
-    favorited = None
+    # The procedure toggles without saying which way, so the new state is read
+    # back: products from My_Favorites, businesses from h_MyFavoriteBusinesses
+    # (Team_117.sql).
     if body.item_type == "Product":
-        favs = db.call_table_func("My_Favorites", (user["user_id"],))
-        favorited = any(f["product_id"] == body.item_id for f in favs)
+        favorited = body.item_id in _favorite_product_ids(user["user_id"])
+    else:
+        favorited = body.item_id in _favorite_business_ids(user["user_id"])
     message = "Your favorites were updated."
     if favorited is True:
         message = "Added to your favorites."
@@ -473,6 +501,14 @@ def my_favorites(user=customer_only):
     return ok(
         db.call_table_func("My_Favorites", (user["user_id"],)),
         "Your favorite products loaded.",
+    )
+
+
+@router.get("/customer/favorites/businesses")
+def my_favorite_businesses(user=customer_only):
+    return ok(
+        db.call_table_func("h_MyFavoriteBusinesses", (user["user_id"],)),
+        "Your favorite businesses loaded.",
     )
 
 

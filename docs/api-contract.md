@@ -173,10 +173,12 @@ The customer is the signed-in customer. No customer ID in the request, it comes 
 | `POST /customer/checkout/preview` | `Calculate_Voucher_Discount` | voucher_id (optional) | cart_id, subtotal, delivery fees, discount, total, per-business breakdown |
 | `POST /customer/checkout` | `Checkout_Cart` | voucher_id (optional, null when none), payment_method ("Cash", "Card" or "Wallet"), card_id (only when paying by Card, must be null otherwise) | new order |
 | `GET /customer/businesses/search?keyword=` | `Search_Platform` | keyword | matching businesses |
+| `GET /customer/categories` | `h_ProductCategories` (Team_117.sql) | — | product categories to browse by, with how many businesses and products each has |
 | `GET /customer/businesses/category?category=&address_id=` | `Nearby_Businesses_By_Category` | category, address_id | businesses in the category near that address |
-| `GET /customer/businesses/{business_id}` | `h_BusinessDetails`, `h_BusinessProducts`, `BusinessRatingsSummary` | — | details, open now, rating, available products |
-| `POST /customer/favorites/toggle` | `Toggle_Favorite` | item_id, item_type ("Business" or "Product") | item_id, item_type, favorited (true/false for products, null for businesses) |
+| `GET /customer/businesses/{business_id}` | `h_BusinessDetails`, `h_BusinessProducts`, `BusinessRatingsSummary`, `My_Favorites`, `h_MyFavoriteBusinesses` (Team_117.sql) | — | details, open now, rating, available products (each with is_favorite), is_favorite for the business |
+| `POST /customer/favorites/toggle` | `Toggle_Favorite`, then `My_Favorites` or `h_MyFavoriteBusinesses` (Team_117.sql) | item_id, item_type ("Business" or "Product") | item_id, item_type, favorited (true/false) |
 | `GET /customer/favorites` | `My_Favorites` | — | favorite products |
+| `GET /customer/favorites/businesses` | `h_MyFavoriteBusinesses` (Team_117.sql) | — | favorite businesses |
 | `GET /customer/recommended` | `Recommended_Products` | — | recommended products |
 | `GET /customer/orders` | `My_Order_History`, `h_OrderSubOrders`, `ZoneDeliveryPerformance` | — | orders with each part's progress and an estimated arrival for orders on the way |
 | `POST /customer/orders/{order_id}/cancel` | `Cancel_Order` | — | refund amount |

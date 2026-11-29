@@ -138,9 +138,12 @@ noted in the contract and in the router's docstring:
   new order is looked up in `My_Order_History` after checkout, and the
   refund is read from there before cancelling.
 - `Reorder` creates a cart, not an order; the endpoint returns that cart.
-- `Toggle_Favorite` does not report the new state; for products it is
-  read back from `My_Favorites` (there is no helper listing favorite
-  businesses, so those return `favorited: null`).
+- `Toggle_Favorite` does not report the new state; it is read back from
+  `My_Favorites` for products and from `h_MyFavoriteBusinesses`
+  (`sql/Team_117.sql`) for businesses.
+- `sql/Team_117.sql` must be run after the CMS script and the seed data. It
+  adds two read-only helpers for the customer pages: `h_ProductCategories`
+  (the categories to browse by) and `h_MyFavoriteBusinesses`.
 - `h_MyActiveCart` and `h_GetUserId` are scalar functions returning an ID
   or NULL, not table functions.
 - Order ETAs use `order_date + (expected_delivery_time + zone average

@@ -332,8 +332,8 @@ export default function HomePage() {
                 Sign in with your account.
               </h2>
               <p className="mt-3 text-[16px] leading-[1.6] text-muted">
-                Each account type opens its own workspace. The partner workspace
-                is the one open in this release.
+                Each account type opens its own workspace. Pick yours to sign in
+                or create an account.
               </p>
             </div>
 
@@ -348,6 +348,9 @@ export default function HomePage() {
               <RoleCard
                 name="Customer"
                 description="Order from local businesses near you."
+                available
+                loginHref="/customer/login"
+                registerHref="/customer/register"
               />
               <RoleCard
                 name="Rider"
