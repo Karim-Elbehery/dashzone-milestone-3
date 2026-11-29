@@ -22,7 +22,9 @@ LOGIN_FUNCTIONS = {
 
 
 class AuthError(Exception):
-    def __init__(self, status_code=401, message="You are not signed in. Please log in."):
+    def __init__(
+        self, status_code=401, message="You are not signed in. Please log in."
+    ):
         super().__init__(message)
         self.status_code = status_code
         self.message = message

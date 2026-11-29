@@ -15,16 +15,15 @@ Run from this directory:
 import logging
 import os
 
+import db
+from auth import AuthError
+from db import DatabaseError
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from starlette.middleware.sessions import SessionMiddleware
-
-import db
-from auth import AuthError
-from db import DatabaseError
 from routers import admin, auth, customer, partner, rider, shared
+from starlette.middleware.sessions import SessionMiddleware
 
 load_dotenv()
 
@@ -79,7 +78,12 @@ async def db_error_handler(request: Request, exc: DatabaseError):
 @app.get("/health")
 def health():
     if db.ping():
-        return {"ok": True, "code": 0, "message": "OK", "data": {"status": "ok", "database": "ok"}}
+        return {
+            "ok": True,
+            "code": 0,
+            "message": "OK",
+            "data": {"status": "ok", "database": "ok"},
+        }
     return JSONResponse(
         status_code=503,
         content={
