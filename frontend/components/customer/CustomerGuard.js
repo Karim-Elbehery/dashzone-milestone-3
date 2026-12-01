@@ -1,14 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import BrandMark from "@/components/BrandMark";
 import Icon from "@/components/partner/Icon";
-import CustomerNav from "@/components/customer/CustomerNav";
+import WorkspaceShell, {
+  StateScreen,
+  WorkspaceLoading,
+  shellStyles as sh,
+} from "@/components/shell/WorkspaceShell";
 import { CustomerSessionProvider } from "@/components/customer/CustomerSession";
 import { getCart, getMe, logoutCustomer } from "@/lib/customer-api";
-import styles from "@/app/partner/partner.module.css";
+import { formatEGP } from "@/lib/format";
+import own from "@/app/customer/customer.module.css";
 
 const TYPE_LABEL = {
   partner: "partner",
@@ -24,53 +28,24 @@ function cartCountOf(result) {
   );
 }
 
-function LoadingShell() {
+function DeliverTo({ profile }) {
   return (
-    <div className={styles.loadingShell} role="status" aria-live="polite">
-      <span className="dz-sr">Loading your account…</span>
-      <div className={styles.loadingSidebar} aria-hidden="true">
-        <span className={styles.skeleton} style={{ width: 140, height: 30 }} />
-        {[0, 1, 2, 3, 4, 5].map((item) => (
-          <span
-            key={item}
-            className={styles.skeleton}
-            style={{ width: "100%", height: 40 }}
-          />
-        ))}
-      </div>
-      <div className={styles.loadingMain} aria-hidden="true">
-        <span
-          className={styles.skeleton}
-          style={{ width: 240, height: 30, display: "block" }}
-        />
-        <span
-          className={styles.skeleton}
-          style={{ width: "100%", height: 14, display: "block", marginTop: 14 }}
-        />
-        <span
-          className={styles.skeleton}
-          style={{ width: "100%", height: 160, display: "block", marginTop: 24 }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function CenteredCard({ title, children, actions }) {
-  return (
-    <div className={styles.centered}>
-      <div className={styles.centeredCard}>
-        <div className={styles.authBrand}>
-          <BrandMark size={30} className={styles.mark} />
-          <span className={styles.authBrandText}>
-            <span className={styles.authBrandName}>DashZone</span>
-            <span className={styles.authBrandSub}>Customer</span>
-          </span>
-        </div>
-        <h1 className={styles.centeredTitle}>{title}</h1>
-        <div className={styles.centeredText}>{children}</div>
-        <div className={styles.centeredActions}>{actions}</div>
-      </div>
+    <div className={own.deliverTo}>
+      <span className={own.deliverIcon} aria-hidden="true">
+        <Icon name="pin" size={16} />
+      </span>
+      <span className={own.deliverBody}>
+        <span className={own.deliverLabel}>Delivering to</span>
+        <span className={own.deliverValue}>
+          {profile?.active_address
+            ? `${profile.active_address} · ${profile.active_zone}`
+            : "No active address yet"}
+        </span>
+      </span>
+      <span className={own.deliverWallet}>
+        <span className={own.deliverLabel}>Wallet</span>
+        <span className={own.deliverAmount}>{formatEGP(profile?.wallet_balance)}</span>
+      </span>
     </div>
   );
 }
@@ -154,17 +129,19 @@ export default function CustomerGuard({ children }) {
     router.refresh();
   }, [router]);
 
-  if (view.status === "loading") return <LoadingShell />;
+  if (view.status === "loading") return <WorkspaceLoading area="customer" rows={7} />;
 
   if (view.status === "offline" || view.status === "error") {
     return (
-      <CenteredCard
+      <StateScreen
+        area="Customer"
+        tone="error"
         title={view.status === "offline" ? "Cannot reach the server." : "Something went wrong."}
         actions={
           <>
             <button
               type="button"
-              className={`${styles.btn} ${styles.btnPrimary}`}
+              className={`${sh.btn} ${sh.btnPrimary}`}
               onClick={() => {
                 setView({ status: "loading", me: null, message: null });
                 setAttempt((current) => current + 1);
@@ -173,44 +150,43 @@ export default function CustomerGuard({ children }) {
               <Icon name="refresh" size={18} />
               Try again
             </button>
-            <Link href="/" className={`${styles.btn} ${styles.btnSecondary}`}>
+            <Link href="/" className={`${sh.btn} ${sh.btnSecondary}`}>
               Back to start
             </Link>
           </>
         }
       >
         {view.message}
-      </CenteredCard>
+      </StateScreen>
     );
   }
 
   if (view.status === "wrong-type") {
     const label = TYPE_LABEL[view.userType] || "another type of";
     return (
-      <CenteredCard
+      <StateScreen
+        area="Customer"
+        tone="lock"
         title="Customers only"
         actions={
           <>
             <button
               type="button"
-              className={`${styles.btn} ${styles.btnPrimary}`}
+              className={`${sh.btn} ${sh.btnPrimary}`}
               onClick={handleLogout}
             >
               <Icon name="logout" size={18} />
               Log out
             </button>
-            <Link
-              href="/customer/login"
-              className={`${styles.btn} ${styles.btnSecondary}`}
-            >
+            <a href="/customer/login" className={`${sh.btn} ${sh.btnSecondary}`}>
               Go to customer sign in
-            </Link>
+            </a>
           </>
         }
       >
         You are signed in with a {label} account. This area is for customers.
         Log out first, then sign in with a customer account.
-      </CenteredCard>
+      </StateScreen>
     );
   }
 
@@ -223,24 +199,35 @@ export default function CustomerGuard({ children }) {
     logout: handleLogout,
   };
 
+  const nav = [
+    { href: "/customer", label: "Home", icon: "grid", exact: true },
+    { href: "/customer/browse", label: "Browse", icon: "compass" },
+    {
+      href: "/customer/cart",
+      label: "Cart",
+      icon: "bag",
+      badge: cartCount > 0 ? cartCount : null,
+      badgeLabel: "items in your cart",
+    },
+    { href: "/customer/orders", label: "My orders", icon: "receipt" },
+    { href: "/customer/favorites", label: "Favorites", icon: "heart" },
+    { href: "/customer/addresses", label: "Addresses", icon: "pin" },
+    { href: "/customer/cards", label: "Cards", icon: "card" },
+  ];
+
   return (
     <CustomerSessionProvider value={session}>
-      <div className={styles.shell}>
-        <a className="dz-skip" href="#customer-main">
-          Skip to content
-        </a>
-        <CustomerNav
-          me={view.me}
-          profile={session.profile}
-          cartCount={cartCount}
-          onLogout={handleLogout}
-        />
-        <div className={styles.main}>
-          <main className={styles.content} id="customer-main">
-            {children}
-          </main>
-        </div>
-      </div>
+      <WorkspaceShell
+        area="Customer"
+        homeHref="/customer"
+        nav={nav}
+        me={view.me}
+        context={<DeliverTo profile={session.profile} />}
+        onLogout={handleLogout}
+        mainId="customer-main"
+      >
+        {children}
+      </WorkspaceShell>
     </CustomerSessionProvider>
   );
 }

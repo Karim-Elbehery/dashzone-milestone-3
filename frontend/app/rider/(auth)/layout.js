@@ -1,27 +1,9 @@
-import Link from "next/link";
-import BrandMark from "@/components/BrandMark";
-import styles from "@/app/rider/rider.module.css";
+import AuthShell from "@/components/shell/AuthShell";
 
 export const metadata = {
   title: "Rider",
 };
 
 export default function RiderAuthLayout({ children }) {
-  return (
-    <div className={styles.authPage}>
-      <Link href="/" className={styles.authBrand}>
-        <BrandMark size={32} className={styles.mark} />
-        <span className={styles.authBrandText}>
-          <span className={styles.authBrandName}>DashZone</span>
-          <span className={styles.authBrandSub}>Rider</span>
-        </span>
-      </Link>
-
-      {children}
-
-      <p className={styles.authFootNote}>
-        <Link href="/">Back to start</Link> · Team 117
-      </p>
-    </div>
-  );
+  return <AuthShell role="rider">{children}</AuthShell>;
 }

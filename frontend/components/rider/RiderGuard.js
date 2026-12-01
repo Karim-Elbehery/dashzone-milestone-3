@@ -1,27 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import BrandMark from "@/components/BrandMark";
-import RiderNav from "@/components/rider/RiderNav";
+import Icon from "@/components/partner/Icon";
+import WorkspaceShell, {
+  StateScreen,
+  WorkspaceLoading,
+  shellStyles as sh,
+} from "@/components/shell/WorkspaceShell";
 import { RiderSessionProvider } from "@/components/rider/RiderSession";
 import { getMe, logoutRider } from "@/lib/rider-api";
-import styles from "@/app/rider/rider.module.css";
 
-function LoadingShell() {
-  return (
-    <div className={styles.loadingShell} role="status" aria-live="polite">
-      <span className="dz-sr">Loading your rider workspace…</span>
-      <div className={styles.loadingSidebar} aria-hidden="true" />
-      <div className={styles.loadingMain} aria-hidden="true">
-        <span className={styles.skeleton} />
-        <span className={styles.skeletonWide} />
-        <span className={styles.skeletonCard} />
-      </div>
-    </div>
-  );
-}
+const NAV = [
+  { href: "/rider", label: "Home", icon: "grid", exact: true },
+  { href: "/rider/deliveries", label: "Deliveries", icon: "route" },
+  { href: "/rider/performance", label: "Performance", icon: "trend" },
+];
 
 export default function RiderGuard({ children }) {
   const router = useRouter();
@@ -84,70 +79,68 @@ export default function RiderGuard({ children }) {
     router.refresh();
   }
 
-  if (view.status === "loading") return <LoadingShell />;
+  if (view.status === "loading") return <WorkspaceLoading area="rider" rows={3} />;
 
   if (view.status !== "ready") {
+    const wrongType = view.status === "wrong-type";
     return (
-      <div className={styles.centered}>
-        <div className={styles.centeredCard}>
-          <div className={styles.authBrand}>
-            <BrandMark size={30} className={styles.mark} />
-            <span className={styles.authBrandText}>
-              <span className={styles.authBrandName}>DashZone</span>
-              <span className={styles.authBrandSub}>Rider</span>
-            </span>
-          </div>
-          <h1 className={styles.centeredTitle}>
-            {view.status === "wrong-type"
-              ? "Riders only"
-              : view.status === "offline"
-                ? "Cannot reach the server."
-                : "Something went wrong."}
-          </h1>
-          <p className={styles.centeredText}>{view.message}</p>
-          <div className={styles.centeredActions}>
-            {view.status === "wrong-type" ? (
+      <StateScreen
+        area="Rider"
+        tone={wrongType ? "lock" : "error"}
+        title={
+          wrongType
+            ? "Riders only"
+            : view.status === "offline"
+              ? "Cannot reach the server."
+              : "Something went wrong."
+        }
+        actions={
+          <>
+            {wrongType ? (
               <button
                 type="button"
-                className={`${styles.btn} ${styles.btnPrimary}`}
+                className={`${sh.btn} ${sh.btnPrimary}`}
                 onClick={handleLogout}
               >
+                <Icon name="logout" size={18} />
                 Log out
               </button>
             ) : (
               <button
                 type="button"
-                className={`${styles.btn} ${styles.btnPrimary}`}
+                className={`${sh.btn} ${sh.btnPrimary}`}
                 onClick={() => {
                   setView({ status: "loading", me: null, message: null });
                   setAttempt((value) => value + 1);
                 }}
               >
+                <Icon name="refresh" size={18} />
                 Try again
               </button>
             )}
-            <Link href="/" className={`${styles.btn} ${styles.btnSecondary}`}>
+            <Link href="/" className={`${sh.btn} ${sh.btnSecondary}`}>
               Back to start
             </Link>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {view.message}
+      </StateScreen>
     );
   }
 
   return (
     <RiderSessionProvider value={{ me: view.me, logout: handleLogout }}>
-      <div className={styles.shell}>
-        <a className="dz-skip" href="#rider-main">
-          Skip to content
-        </a>
-        <RiderNav me={view.me} onLogout={handleLogout} />
-        <div className={styles.main}>
-          <main className={styles.content} id="rider-main">
-            {children}
-          </main>
-        </div>
-      </div>
+      <WorkspaceShell
+        area="Rider"
+        homeHref="/rider"
+        nav={NAV}
+        me={view.me}
+        onLogout={handleLogout}
+        mainId="rider-main"
+      >
+        {children}
+      </WorkspaceShell>
     </RiderSessionProvider>
   );
 }

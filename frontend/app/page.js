@@ -1,395 +1,328 @@
 import Link from "next/link";
 import BrandMark from "@/components/BrandMark";
+import Icon from "@/components/partner/Icon";
+import ThemeToggle from "@/components/ui/ThemeToggle";
+import HeroCollage from "@/components/landing/HeroCollage";
+import RollingNumber from "@/components/landing/RollingNumber";
+import s from "./landing.module.css";
 
-const bars = [34, 48, 42, 66, 56, 74, 62, 86, 70, 90, 78, 96];
+const ROLES = [
+  {
+    id: "customer",
+    name: "Customer",
+    icon: "bag",
+    text: "Order from restaurants and pharmacies in your zone and follow every order to your door.",
+    points: ["Cart across several businesses", "Vouchers, cards and wallet", "Live order stages and ratings"],
+    login: "/customer/login",
+    register: "/customer/register",
+  },
+  {
+    id: "partner",
+    name: "Partner",
+    icon: "store",
+    text: "Run your storefront: business details, products, prices, discounts and the reviews that follow.",
+    points: ["Products with discounts", "Approval and suspension status", "Sales for any period"],
+    login: "/partner/login",
+    register: "/partner/register",
+  },
+  {
+    id: "rider",
+    name: "Rider",
+    icon: "bike",
+    text: "Start a shift, pick up from the business, hand over to the customer and keep 80% of the fee.",
+    points: ["One switch to go available", "Pick-up and hand-over steps", "Earnings and rating history"],
+    login: "/rider/login",
+    register: "/rider/register",
+  },
+  {
+    id: "admin",
+    name: "Admin",
+    icon: "shield",
+    text: "Keep the marketplace honest: approve businesses, set zone fees and reconcile every payment.",
+    points: ["Business moderation", "Zones, fees and vouchers", "Revenue and rider rankings"],
+    login: "/admin/login",
+    note: "Accounts are created by a Super Admin",
+  },
+];
 
-function Fact({ children }) {
-  return (
-    <li className="flex items-start gap-2.5">
-      <span
-        aria-hidden="true"
-        className="mt-[7px] flex h-4 w-4 flex-none items-center justify-center rounded-full bg-action-soft text-action"
-      >
-        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-          <path
-            d="M2 5.2 4.1 7.3 8 3.4"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </span>
-      <span>{children}</span>
-    </li>
-  );
-}
-
-function PreviewRow({ name, category, price, state }) {
-  const available = state === "Available";
-  return (
-    <div className="flex items-center justify-between gap-3 rounded-[8px] border border-line bg-surface px-2.5 py-2">
-      <div className="min-w-0">
-        <p className="truncate text-[11px] font-medium leading-4 text-ink">
-          {name}
-        </p>
-        <p className="truncate text-[10px] leading-4 text-muted">{category}</p>
-      </div>
-      <div className="flex flex-none items-center gap-2">
-        <span className="text-[11px] font-medium tabular-nums text-ink">
-          {price}
-        </span>
-        <span
-          className={`rounded-full px-1.5 py-0.5 text-[9px] font-semibold ${
-            available ? "bg-ok-soft text-ok" : "bg-bg text-muted"
-          }`}
-        >
-          {state}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function MiniNav({ children, active = false }) {
-  return (
-    <div
-      className={`flex items-center gap-2 rounded-[6px] px-2 py-1.5 text-[11px] ${
-        active ? "bg-action-soft font-medium text-action" : "text-muted"
-      }`}
-    >
-      <span
-        aria-hidden="true"
-        className={`h-1.5 w-1.5 rounded-full ${
-          active ? "bg-action" : "bg-line-strong"
-        }`}
-      />
-      {children}
-    </div>
-  );
-}
-
-function PreviewFrame() {
-  return (
-    <div
-      role="img"
-      aria-label="Preview of the partner dashboard: a product list with prices and availability, and a 30-day revenue chart."
-      className="overflow-hidden rounded-[20px] border border-line bg-surface shadow-[0_1px_2px_rgba(20,22,26,0.04),0_24px_64px_rgba(20,22,26,0.09)]"
-    >
-      <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <div className="flex items-center gap-2">
-          <BrandMark size={20} className="rounded-[6px] bg-action text-white" />
-          <span className="text-[12px] font-medium text-ink">
-            Partner dashboard
-          </span>
-        </div>
-        <span className="rounded-full bg-bg px-2 py-0.5 text-[10px] font-medium text-muted">
-          Sample data
-        </span>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-[136px_minmax(0,1fr)]">
-        <div className="hidden border-r border-line bg-[#fafbfc] p-3 sm:block">
-          <div className="space-y-1">
-            <MiniNav>Home</MiniNav>
-            <MiniNav>My business</MiniNav>
-            <MiniNav active>Products</MiniNav>
-            <MiniNav>Performance</MiniNav>
-          </div>
-          <div className="mt-6 border-t border-line pt-3">
-            <p className="truncate text-[10px] font-medium text-ink">
-              Koshary El Tahrir
-            </p>
-            <p className="text-[10px] text-muted">@tarek.fouad</p>
-          </div>
-        </div>
-
-        <div className="p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-[13px] font-semibold leading-5 text-ink">
-                Products
-              </p>
-              <p className="text-[10px] leading-4 text-muted">
-                4 products · 1 unavailable
-              </p>
-            </div>
-            <span className="rounded-[6px] bg-action px-2.5 py-1 text-[10px] font-medium text-white">
-              Add product
-            </span>
-          </div>
-
-          <div className="mt-3 space-y-1.5">
-            <PreviewRow
-              name="Lentil soup"
-              category="Starters"
-              price="EGP 45.00"
-              state="Available"
-            />
-            <PreviewRow
-              name="Grilled chicken"
-              category="Main dishes"
-              price="EGP 120.00"
-              state="Available"
-            />
-            <PreviewRow
-              name="Rice pudding"
-              category="Desserts"
-              price="EGP 30.00"
-              state="Available"
-            />
-            <PreviewRow
-              name="Feteer meshaltet"
-              category="Main dishes"
-              price="EGP 80.00"
-              state="Unavailable"
-            />
-          </div>
-
-          <div className="mt-4 rounded-[10px] border border-line bg-[#fafbfc] p-3">
-            <div className="flex items-baseline justify-between gap-3">
-              <p className="text-[10px] font-medium text-ink">
-                Revenue, last 30 days
-              </p>
-              <p className="text-[12px] font-semibold tabular-nums text-ink">
-                EGP 2,480.00
-              </p>
-            </div>
-            <div className="mt-2 flex h-12 items-end gap-1.5" aria-hidden="true">
-              {bars.map((height, index) => (
-                <span
-                  key={index}
-                  className="flex-1 rounded-[2px]"
-                  style={{
-                    height: `${height}%`,
-                    background:
-                      index === bars.length - 1
-                        ? "var(--action)"
-                        : "rgba(35, 80, 217, 0.18)",
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function RoleCard({
-  name,
-  description,
-  available = false,
-  loginHref,
-  registerHref,
-}) {
-  return (
-    <article className="flex flex-col rounded-[16px] border border-line bg-surface p-5">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="text-[17px] font-medium leading-6 text-ink">{name}</h3>
-        <span
-          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-            available ? "bg-ok-soft text-ok" : "bg-bg text-muted"
-          }`}
-        >
-          {available ? "Open" : "Not open yet"}
-        </span>
-      </div>
-      <p className="mt-2 text-[14px] leading-[1.6] text-muted">{description}</p>
-      <div className="mt-5 flex flex-col gap-2">
-        {available ? (
-          <>
-            <Link
-              href={loginHref}
-              className="inline-flex h-10 items-center justify-center rounded-[8px] bg-action px-4 text-[14px] font-medium text-white transition-[background-color,transform] duration-150 ease-[var(--ease)] hover:-translate-y-px hover:bg-action-strong active:translate-y-px"
-            >
-              Log in
-            </Link>
-            <Link
-              href={registerHref}
-              className="inline-flex h-10 items-center justify-center rounded-[8px] border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 ease-[var(--ease)] hover:-translate-y-px hover:border-muted hover:bg-bg active:translate-y-px"
-            >
-              Create an account
-            </Link>
-          </>
-        ) : (
-          <span
-            aria-disabled="true"
-            className="inline-flex h-10 cursor-not-allowed items-center justify-center rounded-[8px] border border-line bg-bg px-4 text-[14px] font-medium text-muted"
-          >
-            Sign-in not open
-          </span>
-        )}
-      </div>
-    </article>
-  );
-}
+const FLOW = [
+  { icon: "bag", who: "Customer", title: "Places one order", text: "Items from several businesses become one order with one payment." },
+  { icon: "store", who: "Partner", title: "Prepares a suborder", text: "Each business sees only its own part of the order." },
+  { icon: "bike", who: "Rider", title: "Delivers it", text: "Assigned in the zone, picked up, then marked delivered." },
+  { icon: "shield", who: "Admin", title: "Reconciles it", text: "Totals and payments are checked against each other." },
+];
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-bg text-ink">
+    <div className={s.page}>
       <a className="dz-skip" href="#main">
         Skip to content
       </a>
 
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            <BrandMark
-              size={28}
-              className="rounded-[8px] bg-action text-white"
-            />
-            <span className="text-[17px] font-semibold tracking-[-0.01em]">
-              DashZone
-            </span>
+      <header className={s.header}>
+        <div className={s.headerInner}>
+          <Link href="/" className={s.logo} aria-label="DashZone home">
+            <BrandMark size={30} />
+            <span>DashZone</span>
           </Link>
 
-          <nav className="flex items-center gap-2 sm:gap-4" aria-label="Account">
-            <Link
-              href="/partner/login"
-              className="hidden text-[14px] font-medium text-muted transition-colors duration-150 hover:text-ink sm:inline"
-            >
+          <nav className={s.nav} aria-label="Page sections">
+            <a href="#flow">How an order moves</a>
+            <a href="#numbers">The database</a>
+            <a href="#roles">Workspaces</a>
+          </nav>
+
+          <div className={s.headerActions}>
+            <ThemeToggle className={s.iconButton} />
+            <Link href="#roles" className={s.headerLink}>
               Sign in
             </Link>
-            <Link
-              href="/partner/register"
-              className="inline-flex h-10 items-center rounded-[8px] bg-action px-4 text-[14px] font-medium text-white transition-[background-color,transform] duration-150 ease-[var(--ease)] hover:-translate-y-px hover:bg-action-strong active:translate-y-px"
-            >
-              Create account
+            <Link href="/customer/register" className={`${s.btn} ${s.btnPrimary} ${s.btnSmall}`}>
+              Create an account
             </Link>
-          </nav>
+          </div>
         </div>
       </header>
 
       <main id="main">
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 lg:min-h-[calc(100svh-72px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16 lg:pb-24 lg:pt-20">
-          <div>
-            <p
-              className="dz-in inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[12px] font-medium text-muted"
-              style={{ animationDelay: "0ms" }}
-            >
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-ok"
-              />
-              Partner dashboard is open
-            </p>
-
-            <h1
-              className="dz-in mt-5 text-[40px] font-medium leading-[1.08] tracking-[-0.03em] text-ink sm:text-[52px] lg:text-[56px]"
-              style={{ animationDelay: "60ms" }}
-            >
-              One marketplace for local delivery.
-            </h1>
-
-            <p
-              className="dz-in mt-5 max-w-[56ch] text-[17px] leading-[1.65] text-muted"
-              style={{ animationDelay: "140ms" }}
-            >
-              Customers order from nearby businesses, partners run their
-              storefront, riders deliver, and admins keep the platform healthy.
-              DashZone is the shared system behind all four.
-            </p>
-
-            <div
-              className="dz-in mt-8 flex flex-col gap-3 sm:flex-row"
-              style={{ animationDelay: "220ms" }}
-            >
-              <Link
-                href="/partner/login"
-                className="inline-flex h-12 items-center justify-center rounded-[8px] bg-action px-6 text-[15px] font-medium text-white transition-[background-color,transform] duration-150 ease-[var(--ease)] hover:-translate-y-px hover:bg-action-strong active:translate-y-px"
-              >
-                Partner sign in
-              </Link>
-              <Link
-                href="/partner/register"
-                className="inline-flex h-12 items-center justify-center rounded-[8px] border border-line-strong bg-surface px-6 text-[15px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 ease-[var(--ease)] hover:-translate-y-px hover:border-muted hover:bg-bg active:translate-y-px"
-              >
-                Create a partner account
-              </Link>
-            </div>
-
-            <ul
-              className="dz-in mt-9 grid gap-2.5 text-[14px] leading-6 text-muted"
-              style={{ animationDelay: "300ms" }}
-            >
-              <Fact>Business status, approvals and suspension reasons</Fact>
-              <Fact>Products, prices and discounts in one list</Fact>
-              <Fact>Sales and customer feedback for a period you choose</Fact>
-            </ul>
-          </div>
-
-          <div className="dz-settle" style={{ animationDelay: "120ms" }}>
-            <PreviewFrame />
-          </div>
-        </section>
-
-        <section className="border-t border-line bg-surface py-16 sm:py-20">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
-            <div className="max-w-[56ch]">
-              <h2 className="text-[28px] font-medium leading-[1.2] tracking-[-0.02em] text-ink sm:text-[34px]">
-                Sign in with your account.
-              </h2>
-              <p className="mt-3 text-[16px] leading-[1.6] text-muted">
-                Each account type opens its own workspace. Pick yours to sign in
-                or create an account.
+        <section className={s.hero} aria-labelledby="hero-title" data-enter="">
+          <div className={s.heroGround} aria-hidden="true" />
+          <div className={`${s.wrap} ${s.heroGrid}`}>
+            <div className={s.heroText}>
+              <p className={`${s.kicker} ${s.enter}`} style={{ "--d": "0ms" }}>
+                <span className={s.liveDot} aria-hidden="true" />
+                Delivering in Maadi, Zamalek, New Cairo and Heliopolis
+              </p>
+              <h1 id="hero-title" className={`${s.heroTitle} ${s.enter}`} style={{ "--d": "70ms" }}>
+                Local delivery for Cairo&apos;s restaurants and pharmacies.
+              </h1>
+              <p className={`${s.heroLead} ${s.enter}`} style={{ "--d": "150ms" }}>
+                Customers order, partners prepare, riders deliver and admins keep the books
+                straight. One order moves through four workspaces.
+              </p>
+              <p className={`${s.heroFact} ${s.enter}`} style={{ "--d": "220ms" }}>
+                <Icon name="truck" size={16} />
+                Delivery from <b>EGP 15</b> in Heliopolis
               </p>
             </div>
 
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.15fr_1fr_1fr_1fr]">
-              <RoleCard
-                name="Partner"
-                description="Your business, products and performance."
-                available
-                loginHref="/partner/login"
-                registerHref="/partner/register"
-              />
-              <RoleCard
-                name="Customer"
-                description="Order from local businesses near you."
-                available
-                loginHref="/customer/login"
-                registerHref="/customer/register"
-              />
-              <RoleCard
-                name="Rider"
-                description="Deliveries, availability and earnings."
-                available
-                loginHref="/rider/login"
-                registerHref="/rider/register"
-              />
-              <RoleCard
-                name="Admin"
-                description="Platform health, approvals and zones."
-              />
+            <div className={`${s.heroVisual} ${s.enterVisual}`}>
+              <HeroCollage />
+            </div>
+
+            <div className={s.heroSide}>
+              <p className={`${s.sideLabel} ${s.enter}`} style={{ "--d": "260ms" }}>
+                Sign in to your workspace
+              </p>
+              <ul className={s.sideList}>
+                {ROLES.map((role, index) => (
+                  <li key={role.id} className={s.enter} style={{ "--d": `${300 + index * 50}ms` }}>
+                    <Link href={role.login} className={s.sideLink}>
+                      <span className={s.sideIcon} aria-hidden="true">
+                        <Icon name={role.icon} size={17} />
+                      </span>
+                      <span className={s.sideName}>{role.name}</span>
+                      <Icon name="arrow" size={16} className={s.sideArrow} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className={`${s.sideAction} ${s.enter}`} style={{ "--d": "520ms" }}>
+                <Link href="/customer/register" className={`${s.btn} ${s.btnPrimary} ${s.btnLarge}`}>
+                  Create an account
+                  <Icon name="arrow" size={18} data-slide="" />
+                </Link>
+                <p>Free for customers, partners and riders.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="flow" className={s.section} aria-labelledby="flow-title">
+          <div className={s.wrap}>
+            <div className={s.sectionHead}>
+              <h2 id="flow-title" className={s.h2}>
+                One order, four workspaces.
+                <span> Each step is a row in the same database.</span>
+              </h2>
+            </div>
+
+            <div className={s.flow}>
+              <svg className={s.flowLines} viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M125 20 H875" className={s.flowTrack} />
+                <path d="M125 20 H875" className={s.flowPulse} />
+              </svg>
+              <ol className={s.flowSteps}>
+                {FLOW.map((step, index) => (
+                  <li key={step.who} className={s.flowStep} style={{ "--i": index }}>
+                    <span className={s.flowNode} aria-hidden="true">
+                      <Icon name={step.icon} size={20} />
+                    </span>
+                    <span className={s.flowWho}>
+                      {String(index + 1).padStart(2, "0")} · {step.who}
+                    </span>
+                    <h3 className={s.flowTitle}>{step.title}</h3>
+                    <p className={s.flowText}>{step.text}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className={s.ledger} aria-label="An example order">
+              <div className={s.ledgerHead}>
+                <span>Order #1 · EGP 260.00</span>
+                <span className={s.ledgerMono}>Orders → SubOrder → Delivery → Payment</span>
+              </div>
+              <div className={s.ledgerRows}>
+                <div><span>Koshary El Tahrir</span><span>Suborder #1 · EGP 120.00</span><span>Rider 12 · 30 min</span><b>Delivered</b></div>
+                <div><span>Pizza Roma</span><span>Suborder #2 · EGP 100.00</span><span>Rider 13 · 20 min</span><b>Delivered</b></div>
+                <div><span>Payment #1</span><span>Card · EGP 260.00</span><span>Equals the order total</span><b data-tone="ok">Reconciled</b></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="numbers" className={`${s.section} ${s.band}`} aria-labelledby="numbers-title" data-moment="counter-rolls">
+          <div className={s.bandGround} aria-hidden="true" />
+          <div className={s.wrap}>
+            <div className={s.sectionHead}>
+              <h2 id="numbers-title" className={s.h2}>
+                Built on a SQL Server schema.
+                <span> The numbers below come from the project&apos;s own scripts.</span>
+              </h2>
+            </div>
+            <div className={s.stats}>
+              <div className={s.stat}>
+                <span className={s.statValue}><RollingNumber value={25} /></span>
+                <span className={s.statLabel}>Tables, from Users to Payment</span>
+              </div>
+              <div className={s.stat}>
+                <span className={s.statValue}><RollingNumber value={103} /></span>
+                <span className={s.statLabel}>Procedures, functions, views and triggers</span>
+              </div>
+              <div className={s.stat}>
+                <span className={s.statValue}><RollingNumber value={4} /></span>
+                <span className={s.statLabel}>Delivery zones, each with its own fee</span>
+              </div>
+              <div className={s.stat}>
+                <span className={s.statValue}><RollingNumber value={80} suffix="%" /></span>
+                <span className={s.statLabel}>Of each delivery fee paid to the rider</span>
+              </div>
+            </div>
+            <div className={s.zones}>
+              {[
+                ["Heliopolis", "15.00"],
+                ["Maadi", "20.00"],
+                ["Zamalek", "25.00"],
+                ["New Cairo", "30.00"],
+              ].map(([zone, fee]) => (
+                <div className={s.zone} key={zone}>
+                  <Icon name="pin" size={15} />
+                  <span>{zone}</span>
+                  <b>EGP {fee}</b>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="roles" className={s.section} aria-labelledby="roles-title">
+          <div className={s.wrap}>
+            <div className={s.sectionHead}>
+              <h2 id="roles-title" className={s.h2}>
+                Pick your workspace.
+                <span> Each account type opens its own.</span>
+              </h2>
+            </div>
+            <div className={s.roles}>
+              {ROLES.map((role) => (
+                <article key={role.id} className={s.role} data-role={role.id}>
+                  <div className={s.roleTop}>
+                    <span className={s.roleIcon} aria-hidden="true">
+                      <Icon name={role.icon} size={22} />
+                    </span>
+                    <h3 className={s.roleName}>{role.name}</h3>
+                  </div>
+                  <p className={s.roleText}>{role.text}</p>
+                  <ul className={s.rolePoints}>
+                    {role.points.map((point) => (
+                      <li key={point}>
+                        <Icon name="check" size={14} />
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className={s.roleActions}>
+                    <Link href={role.login} className={`${s.btn} ${s.btnPrimary}`}>
+                      Sign in as {role.name.toLowerCase()}
+                    </Link>
+                    {role.register ? (
+                      <Link href={role.register} className={`${s.btn} ${s.btnQuiet}`}>
+                        Create a {role.name.toLowerCase()} account
+                      </Link>
+                    ) : (
+                      <p className={s.roleNote}>
+                        <Icon name="info" size={14} />
+                        {role.note}
+                      </p>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className={`${s.section} ${s.close}`} aria-labelledby="close-title">
+          <div className={s.wrap}>
+            <h2 id="close-title" className={s.closeTitle}>
+              <span>Order.</span> <span>Prepare.</span> <span>Deliver.</span> <span>Reconcile.</span>
+            </h2>
+            <div className={s.closeRow}>
+              <p>Open the customer workspace and place your first order in Maadi.</p>
+              <div className={s.closeActions}>
+                <Link href="/customer/register" className={`${s.btn} ${s.btnPrimary} ${s.btnLarge}`}>
+                  Create an account
+                  <Icon name="arrow" size={18} data-slide="" />
+                </Link>
+                <Link href="/customer/login" className={`${s.btn} ${s.btnQuiet} ${s.btnLarge}`}>
+                  Sign in
+                </Link>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-line bg-bg">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <div className="flex items-center gap-2.5 text-[14px] font-medium text-ink">
-            <BrandMark size={22} className="rounded-[6px] bg-action text-white" />
-            DashZone
+      <footer className={s.footer}>
+        <div className={s.wrap}>
+          <div className={s.footerTop}>
+            <div className={s.footerBrand}>
+              <BrandMark size={34} />
+              <p>Local delivery for Cairo&apos;s restaurants and pharmacies.</p>
+            </div>
+            <nav className={s.footerCols} aria-label="Workspaces">
+              <div>
+                <p>Order</p>
+                <Link href="/customer/login">Customer sign in</Link>
+                <Link href="/customer/register">Create a customer account</Link>
+              </div>
+              <div>
+                <p>Sell and deliver</p>
+                <Link href="/partner/login">Partner sign in</Link>
+                <Link href="/rider/login">Rider sign in</Link>
+              </div>
+              <div>
+                <p>Run the platform</p>
+                <Link href="/admin/login">Admin sign in</Link>
+                <a href="#numbers">The database</a>
+              </div>
+            </nav>
           </div>
-          <p className="text-[13px] text-muted">
-            Team 117 · Database I, Winter 2026 · Milestone 3
-          </p>
-          <div className="flex gap-4 text-[14px] text-muted">
-            <Link
-              href="/partner/login"
-              className="transition-colors duration-150 hover:text-ink"
-            >
-              Partner sign in
-            </Link>
-            <Link
-              href="/partner/register"
-              className="transition-colors duration-150 hover:text-ink"
-            >
-              Create account
-            </Link>
+          <p className={s.footerWord} aria-hidden="true">DashZone</p>
+          <div className={s.footerBottom}>
+            <span>Team 117 · Database I, Winter 2026 · Milestone 3</span>
+            <ThemeToggle className={s.footerTheme} label />
           </div>
         </div>
       </footer>

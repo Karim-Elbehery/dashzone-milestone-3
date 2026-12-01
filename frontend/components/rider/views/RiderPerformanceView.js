@@ -122,13 +122,27 @@ export default function RiderPerformanceView() {
                   <h2>Rating breakdown</h2>
                 </div>
               </div>
-              <dl className={styles.details}>
-                <div><dt>5 stars</dt><dd>{formatNumber(rating?.five_star)}</dd></div>
-                <div><dt>4 stars</dt><dd>{formatNumber(rating?.four_star)}</dd></div>
-                <div><dt>3 stars</dt><dd>{formatNumber(rating?.three_star)}</dd></div>
-                <div><dt>2 stars</dt><dd>{formatNumber(rating?.two_star)}</dd></div>
-                <div><dt>1 star</dt><dd>{formatNumber(rating?.one_star)}</dd></div>
-              </dl>
+              <div className={styles.ratingRows}>
+                {[
+                  ["5 stars", rating?.five_star],
+                  ["4 stars", rating?.four_star],
+                  ["3 stars", rating?.three_star],
+                  ["2 stars", rating?.two_star],
+                  ["1 star", rating?.one_star],
+                ].map(([label, count]) => {
+                  const total = Number(rating?.ratings_count) || 0;
+                  const share = total ? (Number(count) || 0) / total : 0;
+                  return (
+                    <div className={styles.ratingRow} key={label}>
+                      <span>{label}</span>
+                      <span className={styles.ratingTrack} aria-hidden="true">
+                        <i style={{ width: `${Math.round(share * 100)}%` }} />
+                      </span>
+                      <span>{formatNumber(count)}</span>
+                    </div>
+                  );
+                })}
+              </div>
             </section>
 
             <section className={styles.card}>
@@ -176,7 +190,7 @@ export default function RiderPerformanceView() {
                       <tr key={item.delivery_id}>
                         <td>#{item.delivery_id}<small>Order #{item.order_id}</small></td>
                         <td>{item.business_name}</td>
-                        <td><span className={styles.statusPill}>{item.status}</span></td>
+                        <td><span className={styles.statusPill} data-status={item.status}>{item.status}</span></td>
                         <td>{formatDateTime(item.assigned_at)}</td>
                         <td>{formatDateTime(item.picked_up_at)}</td>
                         <td>{formatDateTime(item.delivered_at)}</td>

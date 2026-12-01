@@ -1,43 +1,114 @@
 @import "tailwindcss";
 
 /* DashZone design tokens.
-   One neutral family, one cobalt accent, one radius scale, one easing curve.
-   Shared by the Tailwind shell and the partner CSS Modules. */
+   Cool grey ground with one cobalt accent in the light theme; blue-black ground with a sky-blue
+   accent in the dark theme. Every workspace module reads these names, so a theme switch only
+   swaps this block. One radius scale, one easing family, one shadow ladder. */
 :root {
   color-scheme: light;
 
-  --bg: #f4f5f7;
+  --bg: #eef0f3;
+  --bg-deep: #e4e7ec;
   --surface: #ffffff;
-  --ink: #14161a;
-  --muted: #5b6270;
-  --line: #e4e6eb;
-  --line-strong: #cfd3db;
+  --surface-2: #f7f8fa;
+  --surface-3: #f0f2f5;
+  --ink: #0b0c0e;
+  --ink-2: #2a2e36;
+  --muted: #5d6470;
+  --faint: #8a909b;
+  --line: rgba(11, 12, 14, 0.085);
+  --line-strong: rgba(11, 12, 14, 0.16);
 
-  --action: #2350d9;
-  --action-strong: #1a3fb0;
-  --action-soft: #eef2fd;
+  --action: #1f2de6;
+  --action-strong: #1722b8;
+  --action-ink: #ffffff;
+  --action-soft: #e9ebfd;
+  --action-line: rgba(31, 45, 230, 0.22);
+  --ring: rgba(31, 45, 230, 0.28);
 
-  --ok: #17663f;
-  --ok-soft: #eaf5ef;
-  --warn: #8a5300;
-  --warn-soft: #fdf5e6;
-  --danger: #a3231b;
-  --danger-soft: #fdf0ef;
+  --ok: #11734a;
+  --ok-soft: #e4f4ec;
+  --ok-line: rgba(17, 115, 74, 0.2);
+  --warn: #8a5200;
+  --warn-soft: #fcf2df;
+  --warn-line: rgba(138, 82, 0, 0.2);
+  --danger: #b4231b;
+  --danger-soft: #fceceb;
+  --danger-line: rgba(180, 35, 27, 0.2);
+  --star: #e2a200;
 
+  --sidebar: #ffffff;
+  --overlay: rgba(9, 11, 16, 0.42);
+  --skeleton-a: #e6e9ee;
+  --skeleton-b: #f3f4f7;
+
+  --r-xs: 6px;
   --r-sm: 8px;
   --r-md: 12px;
   --r-lg: 16px;
-  --r-xl: 20px;
+  --r-xl: 22px;
   --r-pill: 999px;
 
-  --shadow-1: 0 1px 2px rgba(20, 22, 26, 0.04), 0 12px 32px rgba(20, 22, 26, 0.05);
-  --shadow-2: 0 1px 2px rgba(20, 22, 26, 0.04), 0 24px 64px rgba(20, 22, 26, 0.09);
+  --shadow-1: 0 1px 2px rgba(11, 12, 14, 0.04), 0 1px 1px rgba(11, 12, 14, 0.02);
+  --shadow-2: 0 1px 2px rgba(11, 12, 14, 0.04), 0 8px 24px -8px rgba(11, 12, 14, 0.1);
+  --shadow-3: 0 2px 4px rgba(11, 12, 14, 0.04), 0 24px 56px -16px rgba(11, 12, 14, 0.22);
+  --shadow-pop: 0 0 0 1px rgba(11, 12, 14, 0.06), 0 24px 64px -12px rgba(11, 12, 14, 0.3);
+  --inset-hi: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
-  --m-in: 150ms;
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --m-in: 160ms;
   --m-out: 120ms;
   --m-press: 90ms;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0a0d14;
+  --bg-deep: #070910;
+  --surface: #10141e;
+  --surface-2: #141927;
+  --surface-3: #1a2030;
+  --ink: #e9edf3;
+  --ink-2: #c3c9d4;
+  --muted: #8891a1;
+  --faint: #636b7a;
+  --line: rgba(233, 237, 243, 0.075);
+  --line-strong: rgba(233, 237, 243, 0.15);
+
+  --action: #5ab9fc;
+  --action-strong: #84cbff;
+  --action-ink: #06101c;
+  --action-soft: rgba(90, 185, 252, 0.12);
+  --action-line: rgba(90, 185, 252, 0.3);
+  --ring: rgba(90, 185, 252, 0.36);
+
+  --ok: #4fd39a;
+  --ok-soft: rgba(79, 211, 154, 0.11);
+  --ok-line: rgba(79, 211, 154, 0.26);
+  --warn: #f4bd5b;
+  --warn-soft: rgba(244, 189, 91, 0.11);
+  --warn-line: rgba(244, 189, 91, 0.26);
+  --danger: #ff7a70;
+  --danger-soft: rgba(255, 122, 112, 0.11);
+  --danger-line: rgba(255, 122, 112, 0.28);
+  --star: #f6c244;
+
+  --sidebar: #0c1019;
+  --overlay: rgba(2, 4, 8, 0.66);
+  --skeleton-a: #161b28;
+  --skeleton-b: #1e2535;
+
+  --shadow-1: 0 0 0 1px rgba(0, 0, 0, 0.2);
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  --shadow-3: 0 2px 4px rgba(0, 0, 0, 0.4), 0 28px 64px -18px rgba(0, 0, 0, 0.75);
+  --shadow-pop: 0 0 0 1px rgba(233, 237, 243, 0.08), 0 28px 72px -12px rgba(0, 0, 0, 0.8);
+  --inset-hi: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 @theme inline {
@@ -69,6 +140,7 @@
 
 html {
   scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
 }
 
 html,
@@ -81,10 +153,12 @@ body {
   min-height: 100%;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
+  font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
@@ -94,6 +168,10 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
 }
 
 a {
@@ -117,12 +195,29 @@ ol {
 }
 
 ::selection {
-  background: #dbe4fb;
+  background: var(--action);
+  color: var(--action-ink);
 }
 
 :where(a, button, [role="button"], summary, input, select, textarea):focus-visible {
   outline: 2px solid var(--action);
   outline-offset: 2px;
+}
+
+/* Native date and number pickers follow the theme. */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.85);
+}
+
+/* Thin, quiet scrollbars in both themes. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 /* Skip link: out of the layout until the first Tab. */
@@ -134,7 +229,7 @@ ol {
   padding: 10px 14px;
   border-radius: var(--r-sm);
   background: var(--ink);
-  color: #ffffff;
+  color: var(--bg);
   font-size: 14px;
   font-weight: 500;
   transform: translateY(-220%);
@@ -157,15 +252,15 @@ ol {
   border: 0;
 }
 
-/* One entrance on the public page: the words rise, the preview settles. */
+/* Page entrance inside a workspace: the main column's blocks rise once, in order. */
 @keyframes dz-rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -181,16 +276,72 @@ ol {
 }
 
 .dz-in {
-  animation: dz-rise 0.7s var(--ease-enter) both;
+  animation: dz-rise 0.6s var(--ease-enter) both;
 }
 
 .dz-settle {
-  animation: dz-settle 1s var(--ease-enter) both;
+  animation: dz-settle 0.8s var(--ease-enter) both;
+}
+
+.dz-stagger > * {
+  animation: dz-rise 0.55s var(--ease-enter) both;
+}
+
+.dz-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.dz-stagger > *:nth-child(2) { animation-delay: 50ms; }
+.dz-stagger > *:nth-child(3) { animation-delay: 100ms; }
+.dz-stagger > *:nth-child(4) { animation-delay: 150ms; }
+.dz-stagger > *:nth-child(5) { animation-delay: 200ms; }
+.dz-stagger > *:nth-child(6) { animation-delay: 250ms; }
+.dz-stagger > *:nth-child(n + 7) { animation-delay: 300ms; }
+
+/* Theme toggle glyphs: the sun shows in the dark theme (it switches to light), the moon in the
+   light theme. Both sit in one cell and swap with a short turn. */
+.dz-theme-icons {
+  position: relative;
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+}
+
+.dz-theme-icons > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 260ms var(--ease),
+    transform 420ms var(--ease-enter);
+}
+
+.dz-theme-sun {
+  opacity: 0;
+  transform: rotate(-70deg) scale(0.6);
+}
+
+html[data-theme="dark"] .dz-theme-sun {
+  opacity: 1;
+  transform: none;
+}
+
+html[data-theme="dark"] .dz-theme-moon {
+  opacity: 0;
+  transform: rotate(70deg) scale(0.6);
+}
+
+/* Theme switch: the new theme opens as a circle from the toggle (ThemeToggle.js sets the
+   centre); without View Transitions the colours simply change. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .dz-in,
-  .dz-settle {
+  .dz-settle,
+  .dz-stagger > * {
     animation: none !important;
   }
 
@@ -198,5 +349,8 @@ ol {
   *::before,
   *::after {
     scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

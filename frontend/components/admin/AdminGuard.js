@@ -1,9 +1,13 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import BrandMark from "@/components/BrandMark";
+import { useRouter } from "next/navigation";
+import Icon from "@/components/partner/Icon";
+import WorkspaceShell, {
+  StateScreen,
+  WorkspaceLoading,
+  shellStyles as sh,
+} from "@/components/shell/WorkspaceShell";
 import { adminApi } from "@/lib/admin-api";
 import s from "@/app/admin/admin.module.css";
 
@@ -13,19 +17,20 @@ export function useAdmin() {
   if (!context) throw new Error("useAdmin requires AdminGuard");
   return context;
 }
+
 const NAV = [
-  { href: "/admin", text: "Dashboard" },
-  { href: "/admin/businesses", text: "Businesses" },
-  { href: "/admin/governance", text: "Governance" },
-  { href: "/admin/zones", text: "Zones" },
-  { href: "/admin/insights", text: "Insights" },
+  { href: "/admin", label: "Dashboard", icon: "grid", exact: true },
+  { href: "/admin/businesses", label: "Businesses", icon: "store" },
+  { href: "/admin/governance", label: "Governance", icon: "users" },
+  { href: "/admin/zones", label: "Zones", icon: "map" },
+  { href: "/admin/insights", label: "Insights", icon: "trend" },
 ];
 
 export default function AdminGuard({ children }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [state, setState] = useState({ loading: true, me: null, error: null });
   const [retry, setRetry] = useState(0);
+
   useEffect(() => {
     let alive = true;
     adminApi.me().then((result) => {
@@ -46,18 +51,66 @@ export default function AdminGuard({ children }) {
     router.replace("/admin/login");
     router.refresh();
   }
-  if (state.loading) return <div className={s.messagePage} role="status">Loading admin workspace…</div>;
-  if (state.error) return <div className={s.messagePage}><div className={s.panel}><h1>Cannot open admin workspace</h1><p>{state.error}</p><button onClick={() => { setState({ loading: true, me: null, error: null }); setRetry(n => n + 1); }}>Try again</button> <button onClick={logout}>Log out</button> <Link href="/">Home</Link></div></div>;
+
+  if (state.loading) return <WorkspaceLoading area="admin" rows={5} />;
+
+  if (state.error) {
+    return (
+      <StateScreen
+        area="Admin"
+        tone="error"
+        title="Cannot open the admin workspace"
+        actions={
+          <>
+            <button
+              type="button"
+              className={`${sh.btn} ${sh.btnPrimary}`}
+              onClick={() => { setState({ loading: true, me: null, error: null }); setRetry((n) => n + 1); }}
+            >
+              <Icon name="refresh" size={18} />
+              Try again
+            </button>
+            <button type="button" className={`${sh.btn} ${sh.btnSecondary}`} onClick={logout}>
+              <Icon name="logout" size={18} />
+              Log out
+            </button>
+          </>
+        }
+      >
+        {state.error}
+      </StateScreen>
+    );
+  }
+
   const me = state.me;
   const superAdmin = me?.profile?.role === "Super Admin";
-  return <AdminContext.Provider value={{ me, superAdmin }}>
-    <div className={s.shell}>
-      <aside className={s.sidebar}>
-        <Link href="/admin" className={s.brand}><BrandMark size={30} /> <span><strong>DashZone</strong><small>Administration</small></span></Link>
-        <nav className={s.nav} aria-label="Admin pages">{NAV.map(x => <Link key={x.href} href={x.href} className={`${s.navLink} ${pathname === x.href ? s.navActive : ""}`} aria-current={pathname === x.href ? "page" : undefined}>{x.text}</Link>)}</nav>
-        <div className={s.account}><strong>{me.name || me.username}</strong><small>{me.profile?.role || "Admin"}{me.profile?.zone_name ? ` · ${me.profile.zone_name}` : ""}</small><button className={s.outline} onClick={logout}>Log out</button></div>
-      </aside>
-      <div className={s.main}><header className={s.mobileNav}><Link href="/admin">DashZone Admin</Link><button onClick={logout}>Log out</button></header><nav className={s.mobileLinks}>{NAV.map(x => <Link key={x.href} href={x.href} aria-current={pathname === x.href ? "page" : undefined}>{x.text}</Link>)}</nav><main id="main-content" className={s.content}>{children}</main></div>
-    </div>
-  </AdminContext.Provider>;
+  const role = me?.profile?.role || "Admin";
+  const zone = me?.profile?.zone_name;
+
+  return (
+    <AdminContext.Provider value={{ me, superAdmin }}>
+      <WorkspaceShell
+        area="Admin"
+        homeHref="/admin"
+        nav={NAV}
+        me={me}
+        accountMeta={zone ? `${role} · ${zone}` : role}
+        context={
+          <div className={s.roleCard}>
+            <span className={s.roleIcon} aria-hidden="true">
+              <Icon name="shield" size={16} />
+            </span>
+            <span className={s.roleText}>
+              <span className={s.roleName}>{role}</span>
+              <span className={s.roleMeta}>{zone || "Platform-wide access"}</span>
+            </span>
+          </div>
+        }
+        onLogout={logout}
+        mainId="main-content"
+      >
+        {children}
+      </WorkspaceShell>
+    </AdminContext.Provider>
+  );
 }

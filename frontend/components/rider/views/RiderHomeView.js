@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/rider/PageHeader";
 import StatusBanner from "@/components/rider/StatusBanner";
+import Icon from "@/components/partner/Icon";
 import {
   getActiveDeliveries,
   getRiderProfile,
@@ -83,16 +84,19 @@ export default function RiderHomeView() {
         <>
           <section className={styles.statGrid}>
             <article className={styles.statCard}>
+              <span className={styles.statIcon} aria-hidden="true"><Icon name="route" size={17} /></span>
               <span>Active deliveries</span>
               <strong>{deliveries.length}</strong>
               <small>Assigned or picked up</small>
             </article>
             <article className={styles.statCard}>
+              <span className={styles.statIcon} aria-hidden="true"><Icon name="bike" size={17} /></span>
               <span>Picked up</span>
               <strong>{pickedUp}</strong>
               <small>Currently on the road</small>
             </article>
             <article className={styles.statCard}>
+              <span className={styles.statIcon} aria-hidden="true"><Icon name="map" size={17} /></span>
               <span>Zone</span>
               <strong className={styles.statText}>{profile?.zone_name || "—"}</strong>
               <small>{profile?.vehicle_type || "Vehicle"}</small>
@@ -110,14 +114,25 @@ export default function RiderHomeView() {
               <p className={styles.muted}>
                 Turn availability on when you are ready to receive new assignments.
               </p>
-              <button
-                type="button"
-                className={`${styles.btn} ${available ? styles.btnSecondary : styles.btnPrimary}`}
-                onClick={toggleAvailability}
-                disabled={busy}
-              >
-                {busy ? "Updating…" : available ? "Go unavailable" : "Go available"}
-              </button>
+              <div className={styles.switchRow}>
+                <div className={styles.switchText}>
+                  <span className={styles.switchTitle} id="availability-label">
+                    {available ? "You are receiving orders" : "You are off shift"}
+                  </span>
+                  <span className={styles.switchHint}>
+                    {busy ? "Updating…" : available ? "Switch off to pause new assignments" : "Switch on to start your shift"}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={available}
+                  aria-labelledby="availability-label"
+                  className={styles.switch}
+                  onClick={toggleAvailability}
+                  disabled={busy}
+                />
+              </div>
             </section>
 
             <section className={styles.card}>
@@ -142,7 +157,7 @@ export default function RiderHomeView() {
                 <p className={styles.eyebrow}>Up next</p>
                 <h2>Active deliveries</h2>
               </div>
-              <Link href="/rider/deliveries" className={styles.textLink}>View all</Link>
+              <Link href="/rider/deliveries" className={styles.textLink}>View all <Icon name="arrow" size={15} /></Link>
             </div>
             {deliveries.length === 0 ? (
               <div className={styles.empty}>No active deliveries right now.</div>
@@ -154,7 +169,7 @@ export default function RiderHomeView() {
                       <strong>{item.business_name}</strong>
                       <span>Delivery #{item.delivery_id} · {item.customer_name}</span>
                     </div>
-                    <span className={styles.statusPill}>{item.status}</span>
+                    <span className={styles.statusPill} data-status={item.status}>{item.status}</span>
                   </div>
                 ))}
               </div>

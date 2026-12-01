@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import BrandMark from "@/components/BrandMark";
 import Icon from "@/components/partner/Icon";
-import PartnerNav from "@/components/partner/PartnerNav";
+import WorkspaceShell, {
+  StateScreen,
+  WorkspaceLoading,
+  shellStyles as sh,
+} from "@/components/shell/WorkspaceShell";
 import { PartnerSessionProvider } from "@/components/partner/PartnerSession";
 import { getMe, logoutPartner } from "@/lib/partner-api";
-import styles from "@/app/partner/partner.module.css";
 
 const TYPE_LABEL = {
   customer: "customer",
@@ -16,37 +18,12 @@ const TYPE_LABEL = {
   admin: "admin",
 };
 
-function LoadingShell() {
-  return (
-    <div className={styles.loadingShell} role="status" aria-live="polite">
-      <span className="dz-sr">Loading your workspace…</span>
-      <div className={styles.loadingSidebar} aria-hidden="true">
-        <span className={`${styles.skeleton}`} style={{ width: 140, height: 30 }} />
-        {[0, 1, 2, 3].map((item) => (
-          <span
-            key={item}
-            className={styles.skeleton}
-            style={{ width: "100%", height: 40 }}
-          />
-        ))}
-      </div>
-      <div className={styles.loadingMain} aria-hidden="true">
-        <span
-          className={styles.skeleton}
-          style={{ width: 240, height: 30, display: "block" }}
-        />
-        <span
-          className={styles.skeleton}
-          style={{ width: "100%", height: 14, display: "block", marginTop: 14 }}
-        />
-        <span
-          className={styles.skeleton}
-          style={{ width: "100%", height: 160, display: "block", marginTop: 24 }}
-        />
-      </div>
-    </div>
-  );
-}
+const NAV = [
+  { href: "/partner", label: "Home", icon: "grid", exact: true },
+  { href: "/partner/business", label: "My business", icon: "store" },
+  { href: "/partner/products", label: "Products", icon: "box" },
+  { href: "/partner/performance", label: "Performance", icon: "trend" },
+];
 
 export default function PartnerGuard({ children }) {
   const router = useRouter();
@@ -106,30 +83,20 @@ export default function PartnerGuard({ children }) {
   }
 
   if (view.status === "loading") {
-    return <LoadingShell />;
+    return <WorkspaceLoading area="partner" />;
   }
 
   if (view.status === "offline" || view.status === "error") {
     return (
-      <div className={styles.centered}>
-        <div className={styles.centeredCard}>
-          <div className={styles.authBrand}>
-            <BrandMark size={30} className={styles.mark} />
-            <span className={styles.authBrandText}>
-              <span className={styles.authBrandName}>DashZone</span>
-              <span className={styles.authBrandSub}>Partner</span>
-            </span>
-          </div>
-          <h1 className={styles.centeredTitle}>
-            {view.status === "offline"
-              ? "Cannot reach the server."
-              : "Something went wrong."}
-          </h1>
-          <p className={styles.centeredText}>{view.message}</p>
-          <div className={styles.centeredActions}>
+      <StateScreen
+        area="Partner"
+        tone="error"
+        title={view.status === "offline" ? "Cannot reach the server." : "Something went wrong."}
+        actions={
+          <>
             <button
               type="button"
-              className={`${styles.btn} ${styles.btnPrimary}`}
+              className={`${sh.btn} ${sh.btnPrimary}`}
               onClick={() => {
                 setView({ status: "loading", me: null, message: null });
                 setAttempt((current) => current + 1);
@@ -138,65 +105,57 @@ export default function PartnerGuard({ children }) {
               <Icon name="refresh" size={18} />
               Try again
             </button>
-            <Link href="/" className={`${styles.btn} ${styles.btnSecondary}`}>
+            <Link href="/" className={`${sh.btn} ${sh.btnSecondary}`}>
               Back to start
             </Link>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {view.message}
+      </StateScreen>
     );
   }
 
   if (view.status === "wrong-type") {
     const label = TYPE_LABEL[view.userType] || "another type of";
     return (
-      <div className={styles.centered}>
-        <div className={styles.centeredCard}>
-          <div className={styles.authBrand}>
-            <BrandMark size={30} className={styles.mark} />
-            <span className={styles.authBrandText}>
-              <span className={styles.authBrandName}>DashZone</span>
-              <span className={styles.authBrandSub}>Partner</span>
-            </span>
-          </div>
-          <h1 className={styles.centeredTitle}>Partners only</h1>
-          <p className={styles.centeredText}>
-            You are signed in as a {label} account. {view.message}
-          </p>
-          <div className={styles.centeredActions}>
+      <StateScreen
+        area="Partner"
+        tone="lock"
+        title="Partners only"
+        actions={
+          <>
             <button
               type="button"
-              className={`${styles.btn} ${styles.btnPrimary}`}
+              className={`${sh.btn} ${sh.btnPrimary}`}
               onClick={handleLogout}
             >
               <Icon name="logout" size={18} />
               Log out
             </button>
-            <Link
-              href="/partner/login"
-              className={`${styles.btn} ${styles.btnSecondary}`}
-            >
+            <a href="/partner/login" className={`${sh.btn} ${sh.btnSecondary}`}>
               Go to partner sign in
-            </Link>
-          </div>
-        </div>
-      </div>
+            </a>
+          </>
+        }
+      >
+        You are signed in as a {label} account. {view.message}
+      </StateScreen>
     );
   }
 
   return (
     <PartnerSessionProvider value={{ me: view.me, logout: handleLogout }}>
-      <div className={styles.shell}>
-        <a className="dz-skip" href="#partner-main">
-          Skip to content
-        </a>
-        <PartnerNav me={view.me} onLogout={handleLogout} />
-        <div className={styles.main}>
-          <main className={styles.content} id="partner-main">
-            {children}
-          </main>
-        </div>
-      </div>
+      <WorkspaceShell
+        area="Partner"
+        homeHref="/partner"
+        nav={NAV}
+        me={view.me}
+        onLogout={handleLogout}
+        mainId="partner-main"
+      >
+        {children}
+      </WorkspaceShell>
     </PartnerSessionProvider>
   );
 }

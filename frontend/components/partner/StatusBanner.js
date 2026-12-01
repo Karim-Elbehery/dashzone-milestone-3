@@ -9,7 +9,7 @@ const TONES = {
 };
 
 const ICONS = {
-  success: "check",
+  success: "checkCircle",
   error: "alert",
   warning: "alert",
   info: "info",

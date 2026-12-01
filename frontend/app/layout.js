@@ -15,11 +15,11 @@ const geistMono = Geist_Mono({
 
 export const metadata = {
   title: {
-    default: "DashZone — Local delivery marketplace",
+    default: "DashZone: local delivery for Cairo's restaurants and pharmacies",
     template: "%s · DashZone",
   },
   description:
-    "Order from local businesses, manage your business, or deliver with DashZone.",
+    "Order from local businesses, run your storefront, deliver orders or keep the platform healthy, each in its own workspace.",
   applicationName: "DashZone",
 };
 
@@ -27,12 +27,25 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f4f5f7",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eef0f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0d14" },
+  ],
 };
+
+// Runs before the first paint, so a saved or system dark theme never flashes light.
+const themeScript = `(function(){try{var t=localStorage.getItem("dz-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}})()`;
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

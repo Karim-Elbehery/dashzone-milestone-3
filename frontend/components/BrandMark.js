@@ -1,5 +1,7 @@
-export default function BrandMark({ size = 28, className = "" }) {
-  const glyph = Math.round(size * 0.64);
+// The DashZone mark: a delivery route from a pickup dot to a drop-off ring, on a cobalt tile.
+// `tone="plain"` draws only the route in currentColor (for use on a coloured ground).
+export default function BrandMark({ size = 28, className = "", tone = "tile" }) {
+  const plain = tone === "plain";
 
   return (
     <span
@@ -9,27 +11,31 @@ export default function BrandMark({ size = 28, className = "" }) {
         width: size,
         height: size,
         display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
         flex: "none",
       }}
     >
-      <svg
-        width={glyph}
-        height={glyph}
-        viewBox="0 0 24 24"
-        fill="none"
-        aria-hidden="true"
-      >
+      <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        {!plain && (
+          <>
+            <rect width="32" height="32" rx="9" fill="#1f2de6" />
+            <rect x="0.5" y="0.5" width="31" height="15.5" rx="8.5" fill="#ffffff" fillOpacity="0.07" />
+          </>
+        )}
         <path
-          d="M4.6 16.4 9.1 9.4l3.2 3.5L19.4 6.8"
-          stroke="currentColor"
-          strokeWidth="2.1"
+          d="M9 22.5c0-3.2 2.4-5 5.4-5h3.2c3 0 5.4-1.8 5.4-5"
+          stroke={plain ? "currentColor" : "#ffffff"}
+          strokeWidth="2.3"
           strokeLinecap="round"
-          strokeLinejoin="round"
         />
-        <circle cx="4.6" cy="16.4" r="1.7" fill="currentColor" />
-        <circle cx="19.4" cy="6.8" r="1.7" fill="currentColor" />
+        <circle cx="9" cy="22.5" r="2.3" fill={plain ? "currentColor" : "#ffffff"} />
+        <circle
+          cx="23"
+          cy="11"
+          r="3.1"
+          stroke={plain ? "currentColor" : "#ffffff"}
+          strokeWidth="2"
+          fill={plain ? "none" : "#1f2de6"}
+        />
       </svg>
     </span>
   );

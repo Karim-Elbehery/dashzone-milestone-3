@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import PageHeader from "@/components/rider/PageHeader";
 import StatusBanner from "@/components/rider/StatusBanner";
+import Icon from "@/components/partner/Icon";
 import {
   getActiveDeliveries,
   markDelivered,
@@ -73,7 +74,11 @@ export default function DeliveriesView() {
         <div className={styles.loadingBlock}>Loading deliveries…</div>
       ) : deliveries.length === 0 ? (
         <div className={`${styles.card} ${styles.emptyLarge}`}>
-          No active deliveries. New assignments will appear here.
+          <div>
+            <span className={styles.statIcon} aria-hidden="true"><Icon name="route" size={18} /></span>
+            <p className={styles.switchTitle}>No active deliveries</p>
+            <p className={styles.switchHint}>New assignments will appear here.</p>
+          </div>
         </div>
       ) : (
         <div className={styles.deliveryGrid}>
@@ -88,7 +93,7 @@ export default function DeliveriesView() {
                     <p className={styles.eyebrow}>Delivery #{delivery.delivery_id}</p>
                     <h2>{delivery.business_name}</h2>
                   </div>
-                  <span className={styles.statusPill}>{delivery.status}</span>
+                  <span className={styles.statusPill} data-status={delivery.status}>{delivery.status}</span>
                 </div>
 
                 <dl className={styles.details}>
@@ -99,9 +104,13 @@ export default function DeliveriesView() {
                   <div><dt>Assigned</dt><dd>{formatDateTime(delivery.assigned_at)}</dd></div>
                 </dl>
 
-                <div className={styles.progress}>
-                  <span className={styles.progressDone}>Assigned</span>
-                  <span className={picked ? styles.progressDone : ""}>Picked Up</span>
+                <div
+                  className={styles.progress}
+                  style={{ "--progress": picked ? 0.5 : 0 }}
+                  aria-label={`Journey stage: ${delivery.status}`}
+                >
+                  <span className={`${styles.progressDone} ${picked ? "" : styles.progressCurrent}`}>Assigned</span>
+                  <span className={picked ? `${styles.progressDone} ${styles.progressCurrent}` : ""}>Picked Up</span>
                   <span>Delivered</span>
                 </div>
 

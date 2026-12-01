@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAdmin } from "@/components/admin/AdminGuard";
+import Icon from "@/components/partner/Icon";
 import { adminApi } from "@/lib/admin-api";
 import { daysAgoISO, formatEGP, formatNumber, todayISO } from "@/lib/format";
 import s from "@/app/admin/admin.module.css";
@@ -19,24 +20,25 @@ const number = (value) => value == null ? "—" : formatNumber(value);
 const label = (key) => key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
 const empty = (value) => value == null || value === "" ? "—" : String(value);
 const asRows = (value) => Array.isArray(value) ? value : [];
+const TONE = { Active: "ok", Delivered: "ok", Approved: "ok", Pending: "warn", Assigned: "warn", "Picked Up": "info", Preparing: "info", Suspended: "danger", Rejected: "danger", Cancelled: "danger", Blacklisted: "danger" };
 
 function Table({ rows, columns, actions, emptyText = "Nothing to show." }) {
   const data = asRows(rows);
-  if (!data.length) return <p className={s.empty}>{emptyText}</p>;
+  if (!data.length) return <div className={s.empty}><Icon name="layers" size={18} /><span>{emptyText}</span></div>;
   const cols = columns || Object.keys(data[0]).filter(k => !/password|card_no/i.test(k));
-  return <div className={s.tableScroll}><table className={s.table}><thead><tr>{cols.map(c => <th key={c}>{label(c)}</th>)}{actions && <th>Actions</th>}</tr></thead><tbody>{data.map((row, i) => <tr key={row.id || row.business_id || row.customer_id || row.zone_id || row.rider_id || row.admin_id || i}>{cols.map(c => <td key={c}>{typeof row[c] === "boolean" ? (row[c] ? "Yes" : "No") : empty(row[c])}</td>)}{actions && <td className={s.actions}>{actions(row)}</td>}</tr>)}</tbody></table></div>;
+  return <div className={s.tableScroll}><table className={s.table}><thead><tr>{cols.map(c => <th key={c} className={typeof data[0][c] === "number" ? s.num : undefined}>{label(c)}</th>)}{actions && <th>Actions</th>}</tr></thead><tbody>{data.map((row, i) => <tr key={row.id || row.business_id || row.customer_id || row.zone_id || row.rider_id || row.admin_id || i}>{cols.map(c => <td key={c} className={typeof row[c] === "number" ? s.num : undefined}>{typeof row[c] === "boolean" ? <span className={s.pill} data-tone={row[c] ? "ok" : "muted"}>{row[c] ? "Yes" : "No"}</span> : /(^|_)status$/.test(c) && row[c] ? <span className={s.pill} data-tone={TONE[row[c]] || "muted"}>{row[c]}</span> : empty(row[c])}</td>)}{actions && <td className={s.actions}>{actions(row)}</td>}</tr>)}</tbody></table></div>;
 }
 function Panel({ title, children, note }) { return <section className={s.panel}><div className={s.panelHead}><h2>{title}</h2>{note && <span className={s.muted}>{note}</span>}</div>{children}</section>; }
 function Field({ label: caption, name, value, onChange, type = "text", required = false, min, maxLength, children }) {
   return <label className={s.field}>{caption}{children ? <select name={name} value={value ?? ""} onChange={onChange} required={required}>{children}</select> : <input name={name} type={type} value={value ?? ""} onChange={onChange} required={required} min={min} maxLength={maxLength} />}</label>;
 }
-function Alert({ notice, clear }) { return notice ? <div role="status" className={`${s.notice} ${notice.ok ? s.noticeOk : s.noticeError}`}>{notice.message}<button aria-label="Dismiss message" onClick={clear}>×</button></div> : null; }
+function Alert({ notice, clear }) { return notice ? <div role={notice.ok ? "status" : "alert"} className={`${s.notice} ${notice.ok ? s.noticeOk : s.noticeError}`}><Icon name={notice.ok ? "checkCircle" : "alert"} size={18} /><span>{notice.message}</span><button type="button" aria-label="Dismiss message" onClick={clear}><Icon name="close" size={16} /></button></div> : null; }
 function Action({ text, onClick, busy, danger = false }) { return <button type="button" disabled={busy} className={danger ? s.dangerButton : s.outline} onClick={onClick}>{text}</button>; }
-function Stat({ title, value, detail }) { return <div className={s.stat}><span>{title}</span><strong>{value ?? "—"}</strong>{detail && <small>{detail}</small>}</div>; }
+function Stat({ title, value, detail, icon = "pulse" }) { return <div className={s.stat}><i aria-hidden="true"><Icon name={icon} size={17} /></i><span>{title}</span><strong>{value ?? "—"}</strong>{detail && <small>{detail}</small>}</div>; }
 function DateFilters({ range, setRange, onApply, showDate = false }) {
   return <form className={s.inlineForm} onSubmit={e => { e.preventDefault(); onApply(); }}>
     {showDate ? <Field label="Report day" name="date" type="date" value={range.date} onChange={e => setRange(v => ({ ...v, date: e.target.value }))} /> : <><Field label="From" name="from" type="date" value={range.from} onChange={e => setRange(v => ({ ...v, from: e.target.value }))}/><Field label="To" name="to" type="date" value={range.to} onChange={e => setRange(v => ({ ...v, to: e.target.value }))}/></>}
-    <button className={s.primary}>Update report</button>
+    <button type="submit" className={s.primary}>Update report</button>
   </form>;
 }
 const initialPeriod = () => ({ from: daysAgoISO(30), to: todayISO(), date: todayISO() });
@@ -53,26 +55,32 @@ export default function AdminWorkspace({ section }) {
   const [form, setForm] = useState({});
   const [refresh, setRefresh] = useState(0);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const query = useRef({ filters, period, chosenZone });
+  useEffect(() => { query.current = { filters, period, chosenZone }; });
+
+  useEffect(() => {
+    let cancelled = false;
+    const { filters: f, period: p, chosenZone: zone } = query.current;
     let calls;
     switch(section) {
       case "dashboard": calls = { dashboard: adminApi.dashboard(), profile: adminApi.profile() }; break;
-      case "businesses": calls = { pending: adminApi.pending(), businesses: adminApi.businesses(filters), suspended: adminApi.suspended() }; break;
+      case "businesses": calls = { pending: adminApi.pending(), businesses: adminApi.businesses(f), suspended: adminApi.suspended() }; break;
       case "governance": calls = { admins: adminApi.admins(), customers: adminApi.customers(), blacklisted: adminApi.blacklisted(), vouchers: adminApi.vouchers(), zones: adminApi.zones() }; break;
-      case "zones": calls = { zones: adminApi.zones(), compare: adminApi.compare({ zone_id: chosenZone, from: period.from, to: period.to }) }; break;
-      case "insights": calls = { revenue: adminApi.revenue(period.date), riders: adminApi.riders({ from: period.from, to: period.to }), market: adminApi.market() }; break;
+      case "zones": calls = { zones: adminApi.zones(), compare: adminApi.compare({ zone_id: zone, from: p.from, to: p.to }) }; break;
+      case "insights": calls = { revenue: adminApi.revenue(p.date), riders: adminApi.riders({ from: p.from, to: p.to }), market: adminApi.market() }; break;
       default: calls = {};
     }
     const keys = Object.keys(calls);
-    const results = await Promise.all(Object.values(calls));
-    const next = {}; const failures = [];
-    results.forEach((result, i) => { if(result.ok) next[keys[i]] = result.data; else failures.push(result.message || `Could not load ${keys[i]}`); });
-    setData(next); setLoading(false);
-    if (failures.length) setNotice({ ok: false, message: failures.join(" ") });
-  }, [section, refresh]); // filters/date updates call refresh explicitly
-  useEffect(() => { load(); }, [load]);
-  const reload = () => setRefresh(n => n + 1);
+    Promise.all(Object.values(calls)).then(results => {
+      if (cancelled) return;
+      const next = {}; const failures = [];
+      results.forEach((result, i) => { if(result.ok) next[keys[i]] = result.data; else failures.push(result.message || `Could not load ${keys[i]}`); });
+      setData(next); setLoading(false);
+      if (failures.length) setNotice({ ok: false, message: failures.join(" ") });
+    });
+    return () => { cancelled = true; };
+  }, [section, refresh]); // filters/date updates call reload explicitly
+  const reload = () => { setLoading(true); setRefresh(n => n + 1); };
   const patch = (event) => {
     const { name, value, type, checked } = event.target;
     setForm(current => ({ ...current, [name]: type === "checkbox" ? checked : value }));
@@ -88,24 +96,24 @@ export default function AdminWorkspace({ section }) {
   function submit(event, fn) { event.preventDefault(); action(fn); }
   const [title, description] = sections[section] || sections.dashboard;
   return <>
-    <div className={s.heading}><div><p className={s.eyebrow}>ADMIN WORKSPACE · {me.profile?.role || "ADMIN"}</p><h1>{title}</h1><p className={s.muted}>{description}</p></div><button className={s.outline} onClick={reload} disabled={loading}>Refresh</button></div>
+    <div className={s.heading}><div><p className={s.eyebrow}>Admin workspace · {me.profile?.role || "Admin"}</p><h1>{title}</h1><p className={s.muted}>{description}</p></div><button type="button" className={s.outline} onClick={reload} disabled={loading}><Icon name="refresh" size={16} />Refresh</button></div>
     <Alert notice={notice} clear={() => setNotice(null)} />
-    {loading && <div className={s.panel} role="status">Loading live data…</div>}
+    {loading && <div className={s.loading} role="status" aria-label="Loading live data"><span /><span /><span /><span /><span className={s.loadingWide} /></div>}
 
     {!loading && section === "dashboard" && <>
       <div className={s.stats}>
-        <Stat title="Active businesses" value={number(data.dashboard?.health?.active_businesses)} />
-        <Stat title="Available riders" value={number(data.dashboard?.health?.available_riders)} />
-        <Stat title="Orders today" value={number(data.dashboard?.health?.orders_today)} />
-        <Stat title="Avg. delivery minutes" value={data.dashboard?.health?.avg_delivery_time_today ?? "—"}/>
-        <Stat title="Low ratings today" value={number(data.dashboard?.health?.low_ratings_today)} />
+        <Stat icon="store" title="Active businesses" value={number(data.dashboard?.health?.active_businesses)} />
+        <Stat icon="bike" title="Available riders" value={number(data.dashboard?.health?.available_riders)} />
+        <Stat icon="bag" title="Orders today" value={number(data.dashboard?.health?.orders_today)} />
+        <Stat icon="clock" title="Avg. delivery minutes" value={data.dashboard?.health?.avg_delivery_time_today ?? "—"}/>
+        <Stat icon="star" title="Low ratings today" value={number(data.dashboard?.health?.low_ratings_today)} />
       </div>
       <Panel title="Order reconciliation" note="Important · read-only">
-        {asRows(data.dashboard?.mismatched_orders).length > 0 && <p className={s.warning}>Attention required: some orders have missing payments or inconsistent totals.</p>}
+        {asRows(data.dashboard?.mismatched_orders).length > 0 && <p className={s.warning}><Icon name="alert" size={17} />Attention required: some orders have missing payments or inconsistent totals.</p>}
         <Table rows={data.dashboard?.mismatched_orders} columns={["order_id", "expected_total", "order_total", "payment_amount"]} emptyText="No mismatched orders were reported." />
       </Panel>
-      <Panel title="Your account"><p><strong>{me.name}</strong> · {me.profile?.role || "Admin"}</p><p className={s.muted}>{me.profile?.zone_name || "Platform-wide administration"}</p></Panel>
-      <div className={s.quickLinks}>{[{ href: "/admin/businesses", title: "Moderate businesses" }, { href: "/admin/governance", title: "Manage people" }, { href: "/admin/zones", title: "Compare zones" }, { href: "/admin/insights", title: "Read insights" }].map(x => <Link key={x.href} href={x.href} className={s.linkCard}>{x.title}<span>→</span></Link>)}</div>
+      <Panel title="Your account"><div className={s.account}><span className={s.accountAvatar} aria-hidden="true">{(me.name || "A").split(" ").map(w => w[0]).slice(0, 2).join("")}</span><div><p><strong>{me.name}</strong> · {me.profile?.role || "Admin"}</p><p className={s.muted}>{me.profile?.zone_name || "Platform-wide administration"}</p></div></div></Panel>
+      <div className={s.quickLinks}>{[{ href: "/admin/businesses", title: "Moderate businesses", text: "Approve, suspend or reinstate", icon: "store" }, { href: "/admin/governance", title: "Manage people", text: "Admins, customers and vouchers", icon: "users" }, { href: "/admin/zones", title: "Compare zones", text: "Fees and delivery speed", icon: "map" }, { href: "/admin/insights", title: "Read insights", text: "Revenue, riders and ratings", icon: "trend" }].map(x => <Link key={x.href} href={x.href} className={s.linkCard}><i aria-hidden="true"><Icon name={x.icon} size={18} /></i><b>{x.title}</b><small>{x.text}</small><span aria-hidden="true"><Icon name="arrow" size={16} /></span></Link>)}</div>
     </>}
 
     {!loading && section === "businesses" && <>
