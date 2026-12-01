@@ -112,7 +112,7 @@ function Panel({ title, children, note }) {
   );
 }
 
-function Field({ label: caption, name, value, onChange, type = "text", required = false, min, maxLength, children }) {
+function Field({ label: caption, name, value, onChange, type = "text", required = false, min, step, maxLength, children }) {
   return (
     <label className={s.field}>
       <span className={s.label}>{caption}</span>
@@ -129,6 +129,7 @@ function Field({ label: caption, name, value, onChange, type = "text", required 
           onChange={onChange}
           required={required}
           min={min}
+          step={step}
           maxLength={maxLength}
         />
       )}
@@ -683,7 +684,7 @@ export default function AdminWorkspace({ section }) {
                 <option value="0">Fixed amount (EGP)</option>
                 <option value="1">Percentage (%)</option>
               </Field>
-              <Field label="Amount" name="amount" type="number" min="0.01" value={current("amount")} onChange={patch} required />
+              <Field label="Amount" name="amount" type="number" min="0.01" step="0.01" value={current("amount")} onChange={patch} required />
               <Field label="Expires" name="expiry_date" type="date" min={todayISO()} value={current("expiry_date")} onChange={patch} required />
               <div className={s.formEnd}>
                 <Submit busy={busy}>Issue voucher</Submit>

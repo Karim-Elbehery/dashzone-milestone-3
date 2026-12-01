@@ -35,7 +35,8 @@ export function relativeArrival(value, now = new Date()) {
   const minutes = Math.round((date.getTime() - now.getTime()) / 60000);
   if (minutes > 1) return `in about ${minutes} min`;
   if (minutes >= -1) return "any minute now";
-  return `${-minutes} min later than expected`;
+  if (minutes >= -120) return `${-minutes} min later than expected`;
+  return "much later than expected";
 }
 
 export function cardLabel(card) {
