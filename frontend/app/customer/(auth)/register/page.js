@@ -7,7 +7,7 @@ import StatusBanner from "@/components/partner/StatusBanner";
 import { registerCustomer } from "@/lib/customer-api";
 // The customer sign-up form has the same fields and rules as the partner one.
 import { hasErrors, validatePartnerRegistration } from "@/lib/validation";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 const EMPTY_FORM = {
   first_name: "",

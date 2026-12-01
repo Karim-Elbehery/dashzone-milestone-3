@@ -1,4 +1,4 @@
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 export default function PageHeader({ eyebrow, title, description, actions }) {
   return (

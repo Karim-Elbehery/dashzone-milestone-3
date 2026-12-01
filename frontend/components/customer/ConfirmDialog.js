@@ -1,7 +1,7 @@
 "use client";
 
 import CustomerModal from "@/components/customer/CustomerModal";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 // Asks before anything that cannot be undone and says what will happen.
 export default function ConfirmDialog({

@@ -1,4 +1,4 @@
-import styles from "@/app/rider/rider.module.css";
+import styles from "@/components/rider/styles";
 
 export default function Field({
   label,

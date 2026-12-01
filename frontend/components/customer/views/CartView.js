@@ -22,7 +22,7 @@ import {
 } from "@/lib/customer-api";
 import { cardLabel, voucherLabel } from "@/lib/customer-format";
 import { formatDate, formatEGP, formatNumber, pluralize, todayISO } from "@/lib/format";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 import own from "@/app/customer/customer.module.css";
 
 const METHODS = [
@@ -202,7 +202,6 @@ export default function CartView() {
 
   const header = (
     <PageHeader
-      eyebrow="Customer"
       title="Cart and checkout"
       description={
         profile?.active_address

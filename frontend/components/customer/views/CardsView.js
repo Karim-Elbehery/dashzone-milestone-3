@@ -17,7 +17,7 @@ import {
 } from "@/lib/customer-validation";
 import { formatDate, todayISO } from "@/lib/format";
 import { hasErrors } from "@/lib/validation";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 import own from "@/app/customer/customer.module.css";
 
 const EMPTY = { card_no: "", card_holder_name: "", expiry_month: "" };
@@ -85,7 +85,6 @@ export default function CardsView() {
 
   const header = (
     <PageHeader
-      eyebrow="Customer"
       title="My cards"
       description="Save a card to pay with it at checkout. Only the last 4 digits are ever shown."
     />

@@ -5,7 +5,7 @@ import StatusBanner from "@/components/partner/StatusBanner";
 import { useCustomerSession } from "@/components/customer/CustomerSession";
 import { addToCart, createCart } from "@/lib/customer-api";
 import { validateQuantity } from "@/lib/customer-validation";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 import own from "@/app/customer/customer.module.css";
 
 // Quantity (1–10) and an optional note, then Add_To_Cart. When there is no

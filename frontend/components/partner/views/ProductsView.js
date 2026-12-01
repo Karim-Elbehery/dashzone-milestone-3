@@ -20,7 +20,7 @@ import {
   updateProduct,
 } from "@/lib/partner-api";
 import { pluralize } from "@/lib/format";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 export default function ProductsView() {
   const router = useRouter();
@@ -211,7 +211,6 @@ export default function ProductsView() {
 
   const header = (
     <PageHeader
-      eyebrow="Partner workspace"
       title="Products"
       description={
         view.status === "ready"

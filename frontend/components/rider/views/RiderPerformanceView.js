@@ -16,13 +16,23 @@ import {
   todayISO,
 } from "@/lib/format";
 import { validateDateRange } from "@/lib/validation";
-import styles from "@/app/rider/rider.module.css";
+import styles from "@/components/rider/styles";
 
-function formatDateTime(value) {
+function formatTime(value) {
   if (!value) return "—";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-GB");
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
+
+const STARS = [
+  ["5 stars", "five_star"],
+  ["4 stars", "four_star"],
+  ["3 stars", "three_star"],
+  ["2 stars", "two_star"],
+  ["1 star", "one_star"],
+];
 
 export default function RiderPerformanceView() {
   const [from, setFrom] = useState(daysAgoISO(29));
@@ -36,7 +46,7 @@ export default function RiderPerformanceView() {
   async function load(nextFrom = from, nextTo = to) {
     const rangeError = validateDateRange(nextFrom, nextTo);
     if (rangeError) {
-      setBanner({ tone: "error", title: "Check the date range.", text: rangeError });
+      setBanner({ tone: "error", title: "Check the date range", text: rangeError });
       return;
     }
 
@@ -54,7 +64,7 @@ export default function RiderPerformanceView() {
     const failed = [earningsResult, ratingResult, historyResult].find((item) => !item.ok);
     setBanner(
       failed
-        ? { tone: "error", title: "Could not load all performance data.", text: failed.message }
+        ? { tone: "error", title: "Could not load all performance data", text: failed.message }
         : null,
     );
     setLoading(false);
@@ -71,20 +81,33 @@ export default function RiderPerformanceView() {
     load();
   }
 
+  const ratingsCount = Number(rating?.ratings_count) || 0;
+  const topStar = Math.max(...STARS.map(([, key]) => Number(rating?.[key]) || 0), 1);
+
   return (
     <>
       <PageHeader
-        eyebrow="My performance"
-        title="Earnings, ratings and history"
-        description="Review completed deliveries and customer feedback for the period you choose."
-        actions={
-          <form className={styles.dateForm} onSubmit={handleSubmit}>
-            <label>From<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
-            <label>To<input type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
-            <button className={`${styles.btn} ${styles.btnSecondary}`} type="submit">Apply</button>
-          </form>
-        }
+        title="Performance"
+        description="Earnings, ratings and every delivery in the period you choose"
       />
+
+      <form className={styles.rangeCard} onSubmit={handleSubmit}>
+        <div className={styles.rangeFields}>
+          <label className={styles.field}>
+            <span className={styles.label}>From</span>
+            <input className={styles.input} type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
+          </label>
+          <label className={styles.field}>
+            <span className={styles.label}>To</span>
+            <input className={styles.input} type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
+          </label>
+        </div>
+        <div className={styles.rangeActions}>
+          <button className={`${styles.btn} ${styles.btnSecondary}`} type="submit" disabled={loading}>
+            {loading ? "Updating…" : "Apply"}
+          </button>
+        </div>
+      </form>
 
       {banner && (
         <StatusBanner tone={banner.tone} title={banner.title} onDismiss={() => setBanner(null)}>
@@ -93,115 +116,114 @@ export default function RiderPerformanceView() {
       )}
 
       {loading ? (
-        <div className={styles.loadingBlock}>Loading performance…</div>
+        <div className={styles.skeletonWrap} role="status">
+          <span className="dz-sr">Loading performance…</span>
+          <div className={styles.skeletonGrid}>
+            {[0, 1, 2].map((i) => (
+              <span key={i} className={`${styles.skeleton} ${styles.skeletonCard}`} />
+            ))}
+          </div>
+          <span className={`${styles.skeleton} ${styles.skeletonPanel}`} />
+        </div>
       ) : (
         <>
-          <section className={styles.statGrid}>
-            <article className={styles.statCard}>
-              <span>Total earnings</span>
-              <strong className={styles.statText}>{formatEGP(earnings?.total_earnings)}</strong>
-              <small>80% of delivered fees</small>
-            </article>
-            <article className={styles.statCard}>
-              <span>Completed deliveries</span>
-              <strong>{formatNumber(earnings?.completed_deliveries)}</strong>
-              <small>In selected period</small>
-            </article>
-            <article className={styles.statCard}>
-              <span>Average rating</span>
-              <strong>{rating?.avg_rating == null ? "—" : formatRating(rating.avg_rating)}</strong>
-              <small>{formatNumber(rating?.ratings_count)} ratings</small>
-            </article>
-          </section>
+          <div className={styles.statGridThree}>
+            <div className={styles.statCard}>
+              <span className={styles.statLabel}>Your earnings</span>
+              <span className={styles.statValue}>{formatEGP(earnings?.total_earnings)}</span>
+              <span className={styles.statFoot}>
+                80% of {formatEGP(earnings?.total_delivery_fees)} in delivery fees
+              </span>
+            </div>
+            <div className={styles.statCard}>
+              <span className={styles.statLabel}>Completed deliveries</span>
+              <span className={styles.statValue}>{formatNumber(earnings?.completed_deliveries)}</span>
+              <span className={styles.statFoot}>In the selected period</span>
+            </div>
+            <div className={styles.statCard}>
+              <span className={styles.statLabel}>Average rating</span>
+              <span className={styles.statValue}>
+                {rating?.avg_rating == null ? "—" : formatRating(rating.avg_rating)}
+                <span className={styles.statUnit}>/ 5</span>
+              </span>
+              <span className={styles.statFoot}>From {formatNumber(ratingsCount)} ratings, all time</span>
+            </div>
+          </div>
 
-          <div className={styles.twoColumn}>
-            <section className={styles.card}>
-              <div className={styles.cardHead}>
+          <div className={`${styles.section} ${styles.panelGrid}`}>
+            <section className={styles.panel} aria-labelledby="history-heading">
+              <div className={styles.panelHead}>
                 <div>
-                  <p className={styles.eyebrow}>Customer feedback</p>
-                  <h2>Rating breakdown</h2>
+                  <h2 className={styles.sectionTitle} id="history-heading">
+                    Delivery history
+                  </h2>
+                  <p className={styles.sectionText}>{formatNumber(history.length)} deliveries in this period</p>
                 </div>
               </div>
-              <div className={styles.ratingRows}>
-                {[
-                  ["5 stars", rating?.five_star],
-                  ["4 stars", rating?.four_star],
-                  ["3 stars", rating?.three_star],
-                  ["2 stars", rating?.two_star],
-                  ["1 star", rating?.one_star],
-                ].map(([label, count]) => {
-                  const total = Number(rating?.ratings_count) || 0;
-                  const share = total ? (Number(count) || 0) / total : 0;
+              {history.length === 0 ? (
+                <p className={styles.panelEmpty}>No deliveries in this period</p>
+              ) : (
+                <div className={styles.panelTable}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th scope="col">Delivery</th>
+                        <th scope="col">Business</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Delivered</th>
+                        <th scope="col" className={styles.num}>Time</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {history.map((item) => (
+                        <tr key={item.delivery_id}>
+                          <td>
+                            <span className={styles.ticketNo}>#{item.delivery_id}</span>
+                            <span className={styles.cellSub}>Order #{item.order_id}</span>
+                          </td>
+                          <td>{item.business_name}</td>
+                          <td>
+                            <span className={`${styles.badge} ${item.status === "Delivered" ? styles.badgeActive : styles.badgePending}`}>
+                              {item.status}
+                            </span>
+                          </td>
+                          <td className={styles.cellTime}>{formatTime(item.delivered_at)}</td>
+                          <td className={styles.num}>
+                            {item.tracking_time == null ? "—" : `${item.tracking_time} min`}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            <section className={styles.panel} aria-labelledby="ratings-heading">
+              <div className={styles.panelHead}>
+                <div>
+                  <h2 className={styles.sectionTitle} id="ratings-heading">
+                    Ratings
+                  </h2>
+                  <p className={styles.sectionText}>What customers gave your deliveries</p>
+                </div>
+              </div>
+              <div className={styles.panelBody}>
+                {STARS.map(([label, key]) => {
+                  const count = Number(rating?.[key]) || 0;
                   return (
-                    <div className={styles.ratingRow} key={label}>
-                      <span>{label}</span>
-                      <span className={styles.ratingTrack} aria-hidden="true">
-                        <i style={{ width: `${Math.round(share * 100)}%` }} />
+                    <div className={styles.starRow} key={key}>
+                      <span className={styles.starLabel}>{label}</span>
+                      <span className={styles.starTrack} aria-hidden="true">
+                        <span className={styles.starFill} style={{ width: `${(count / topStar) * 100}%` }} />
                       </span>
-                      <span>{formatNumber(count)}</span>
+                      <span className={styles.starCount}>{formatNumber(count)}</span>
                     </div>
                   );
                 })}
               </div>
             </section>
-
-            <section className={styles.card}>
-              <div className={styles.cardHead}>
-                <div>
-                  <p className={styles.eyebrow}>Selected period</p>
-                  <h2>Earnings summary</h2>
-                </div>
-              </div>
-              <dl className={styles.details}>
-                <div><dt>Total delivery fees</dt><dd>{formatEGP(earnings?.total_delivery_fees)}</dd></div>
-                <div><dt>Your earnings</dt><dd>{formatEGP(earnings?.total_earnings)}</dd></div>
-                <div><dt>Completed</dt><dd>{formatNumber(earnings?.completed_deliveries)}</dd></div>
-              </dl>
-            </section>
           </div>
-
-          <section className={styles.card}>
-            <div className={styles.cardHead}>
-              <div>
-                <p className={styles.eyebrow}>Past work</p>
-                <h2>Delivery history</h2>
-              </div>
-              <span className={styles.muted}>{history.length} records</span>
-            </div>
-
-            {history.length === 0 ? (
-              <div className={styles.empty}>No deliveries in this period.</div>
-            ) : (
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th>Delivery</th>
-                      <th>Business</th>
-                      <th>Status</th>
-                      <th>Assigned</th>
-                      <th>Picked up</th>
-                      <th>Delivered</th>
-                      <th>Time</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {history.map((item) => (
-                      <tr key={item.delivery_id}>
-                        <td>#{item.delivery_id}<small>Order #{item.order_id}</small></td>
-                        <td>{item.business_name}</td>
-                        <td><span className={styles.statusPill} data-status={item.status}>{item.status}</span></td>
-                        <td>{formatDateTime(item.assigned_at)}</td>
-                        <td>{formatDateTime(item.picked_up_at)}</td>
-                        <td>{formatDateTime(item.delivered_at)}</td>
-                        <td>{item.tracking_time == null ? "—" : `${item.tracking_time} min`}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
         </>
       )}
     </>

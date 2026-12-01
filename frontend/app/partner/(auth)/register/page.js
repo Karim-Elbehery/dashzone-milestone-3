@@ -6,7 +6,7 @@ import Field from "@/components/partner/Field";
 import StatusBanner from "@/components/partner/StatusBanner";
 import { registerPartner } from "@/lib/partner-api";
 import { hasErrors, validatePartnerRegistration } from "@/lib/validation";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 const EMPTY_FORM = {
   first_name: "",

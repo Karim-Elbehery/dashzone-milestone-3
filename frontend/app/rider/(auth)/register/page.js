@@ -7,7 +7,7 @@ import StatusBanner from "@/components/rider/StatusBanner";
 import { getZones, registerRider } from "@/lib/rider-api";
 import { validateRiderRegistration } from "@/lib/rider-validation";
 import { hasErrors } from "@/lib/validation";
-import styles from "@/app/rider/rider.module.css";
+import styles from "@/components/rider/styles";
 
 const EMPTY_FORM = {
   first_name: "",

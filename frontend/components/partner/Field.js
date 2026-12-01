@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 export default function Field({
   label,

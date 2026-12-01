@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import Icon from "@/components/partner/Icon";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 import own from "@/app/customer/customer.module.css";
 
 // The shared dialog (same look and keyboard behaviour as the partner one),

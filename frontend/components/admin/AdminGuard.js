@@ -9,7 +9,6 @@ import WorkspaceShell, {
   shellStyles as sh,
 } from "@/components/shell/WorkspaceShell";
 import { adminApi } from "@/lib/admin-api";
-import s from "@/app/admin/admin.module.css";
 
 const AdminContext = createContext(null);
 export function useAdmin() {
@@ -19,9 +18,9 @@ export function useAdmin() {
 }
 
 const NAV = [
-  { href: "/admin", label: "Dashboard", icon: "grid", exact: true },
+  { href: "/admin", label: "Overview", icon: "grid", exact: true },
   { href: "/admin/businesses", label: "Businesses", icon: "store" },
-  { href: "/admin/governance", label: "Governance", icon: "users" },
+  { href: "/admin/governance", label: "People and vouchers", icon: "users" },
   { href: "/admin/zones", label: "Zones", icon: "map" },
   { href: "/admin/insights", label: "Insights", icon: "trend" },
 ];
@@ -95,17 +94,6 @@ export default function AdminGuard({ children }) {
         nav={NAV}
         me={me}
         accountMeta={zone ? `${role} · ${zone}` : role}
-        context={
-          <div className={s.roleCard}>
-            <span className={s.roleIcon} aria-hidden="true">
-              <Icon name="shield" size={16} />
-            </span>
-            <span className={s.roleText}>
-              <span className={s.roleName}>{role}</span>
-              <span className={s.roleMeta}>{zone || "Platform-wide access"}</span>
-            </span>
-          </div>
-        }
         onLogout={logout}
         mainId="main-content"
       >

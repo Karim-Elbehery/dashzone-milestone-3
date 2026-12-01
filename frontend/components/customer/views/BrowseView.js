@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import BusinessDialog from "@/components/customer/BusinessDialog";
-import CustomerIcon from "@/components/customer/CustomerIcon";
 import { useCustomerSession } from "@/components/customer/CustomerSession";
-import EmptyState from "@/components/partner/EmptyState";
 import Field from "@/components/partner/Field";
+import Icon from "@/components/partner/Icon";
 import PageHeader from "@/components/partner/PageHeader";
 import StatusBanner from "@/components/partner/StatusBanner";
 import {
@@ -17,32 +16,43 @@ import {
   searchBusinesses,
 } from "@/lib/customer-api";
 import { formatNumber, pluralize } from "@/lib/format";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 import own from "@/app/customer/customer.module.css";
 
-function ResultButton({ title, meta, tag, onOpen }) {
+function initials(name) {
+  return String(name || "?")
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+}
+
+function ResultRow({ title, meta, tag, onOpen }) {
   return (
-    <button type="button" className={own.resultButton} onClick={onOpen}>
-      <span className={own.listMain}>
-        <span className={own.listIcon}>
-          <CustomerIcon name="store" size={20} />
+    <li>
+      <button type="button" className={`${styles.row} ${own.resultButton}`} onClick={onOpen}>
+        <span className={own.storeMark} aria-hidden="true">
+          {initials(title)}
         </span>
-        <span>
-          <span className={own.listTitle} style={{ display: "block" }}>
-            {title}
-          </span>
-          {meta && (
-            <span className={own.listMeta} style={{ display: "block" }}>
-              {meta}
-            </span>
-          )}
+        <span className={styles.rowMain}>
+          <span className={styles.rowTitle}>{title}</span>
+          {meta && <span className={styles.rowSub}>{meta}</span>}
         </span>
-      </span>
-      <span className={own.inlineActions}>
         {tag}
-        <CustomerIcon name="arrow" size={18} />
-      </span>
-    </button>
+        <Icon name="chevronRight" size={16} className={own.resultChevron} />
+      </button>
+    </li>
+  );
+}
+
+function Results({ count, children, empty }) {
+  return (
+    <div className={own.results}>
+      <p className={own.resultCount}>{count}</p>
+      {empty ? <p className={own.resultEmpty}>{empty}</p> : <ul className={styles.rowList}>{children}</ul>}
+    </div>
   );
 }
 
@@ -132,13 +142,16 @@ export default function BrowseView() {
   return (
     <>
       <PageHeader
-        eyebrow="Customer"
         title="Browse"
-        description="Find a business by name, or see who sells what you are looking for."
+        description={
+          profile?.active_zone
+            ? `Restaurants and pharmacies that deliver to ${profile.active_zone}`
+            : "Find a business by name, or see who sells what you need"
+        }
       />
 
       {noAddress && (
-        <StatusBanner tone="warning" title="You do not have an active address.">
+        <StatusBanner tone="warning" title="You do not have an active address">
           <p>Search shows businesses that deliver to your active address.</p>
           <div className={styles.bannerActions}>
             <Link href="/customer/addresses" className={`${styles.btn} ${styles.btnSecondary} ${styles.btnSmall}`}>
@@ -149,21 +162,18 @@ export default function BrowseView() {
       )}
 
       {setupError && (
-        <StatusBanner tone="error" title="Some of the page could not be loaded.">
+        <StatusBanner tone="error" title="Some of the page could not be loaded">
           {setupError}
         </StatusBanner>
       )}
 
-      <div className={`${own.browseGrid} ${styles.section}`}>
-        <section className={styles.card} aria-labelledby="search-heading">
+      <section className={styles.panel} aria-labelledby="search-heading">
+        <div className={styles.panelHead}>
           <h2 className={styles.sectionTitle} id="search-heading">
             Search by name
           </h2>
-          <p className={styles.sectionText} style={{ marginBottom: 14 }}>
-            {profile?.active_zone
-              ? `Businesses that deliver to ${profile.active_zone}.`
-              : "Businesses that deliver to your active address."}
-          </p>
+        </div>
+        <div className={own.panelPad}>
           <form className={own.searchRow} onSubmit={handleSearch} noValidate role="search">
             <Field
               label="Business name"
@@ -175,154 +185,154 @@ export default function BrowseView() {
                 setKeywordError(null);
               }}
               error={keywordError}
-              placeholder="e.g. Pizza"
+              placeholder="Koshary, pizza, pharmacy"
               maxLength={100}
             />
             <button
               type="submit"
               className={`${styles.btn} ${styles.btnPrimary}`}
               disabled={search.status === "loading"}
-              style={{ marginBottom: keywordError ? 26 : 0 }}
             >
-              <CustomerIcon name="search" size={18} />
+              <Icon name="search" size={16} />
               {search.status === "loading" ? "Searching…" : "Search"}
             </button>
           </form>
 
           {search.status === "error" && (
-            <div style={{ marginTop: 14 }}>
+            <div className={own.panelMessage}>
               <StatusBanner tone="error">{search.message}</StatusBanner>
             </div>
           )}
 
           {search.status === "ready" && (
-            <div className={own.resultList}>
-              <p className={styles.resultCount}>
-                {formatNumber(search.rows.length)} {pluralize(search.rows.length, "business", "businesses")} for “{search.keyword}”
-              </p>
-              {search.rows.length === 0 ? (
-                <EmptyState title="No businesses match that name.">
-                  Try a shorter word, or browse by category.
-                </EmptyState>
-              ) : (
-                search.rows.map((row) => (
-                  <ResultButton
-                    key={row.business_id}
-                    title={row.business_name}
-                    meta={row.priority === 1 ? "Exact match" : null}
-                    onOpen={() => setOpenId(row.business_id)}
-                  />
-                ))
-              )}
-            </div>
+            <Results
+              count={`${formatNumber(search.rows.length)} ${pluralize(search.rows.length, "business", "businesses")} for “${search.keyword}”`}
+              empty={search.rows.length === 0 ? "No businesses match that name. Try a shorter word, or browse by category." : null}
+            >
+              {search.rows.map((row) => (
+                <ResultRow
+                  key={row.business_id}
+                  title={row.business_name}
+                  meta={row.priority === 1 ? "Exact match" : "Name contains your search"}
+                  onOpen={() => setOpenId(row.business_id)}
+                />
+              ))}
+            </Results>
           )}
-        </section>
+        </div>
+      </section>
 
-        <section className={styles.card} aria-labelledby="category-heading">
-          <h2 className={styles.sectionTitle} id="category-heading">
-            Browse by category
-          </h2>
-          <p className={styles.sectionText} style={{ marginBottom: 14 }}>
-            Businesses in your zone come first, then the fastest zones.
-          </p>
-          <form className={styles.form} onSubmit={handleCategory} noValidate>
-            <div className={styles.formGrid}>
-              <Field
-                label="Category"
-                name="category"
-                type="select"
-                value={category}
-                onChange={(event) => {
-                  setCategory(event.target.value);
-                  setCategoryErrors((current) => ({ ...current, category: undefined }));
-                }}
-                error={categoryErrors.category}
-                placeholder="Choose a category"
-                options={categories.map((item) => ({
-                  value: item.category,
-                  label: `${item.category} (${formatNumber(item.number_of_businesses)} ${pluralize(
-                    item.number_of_businesses,
-                    "business",
-                    "businesses",
-                  )})`,
-                }))}
-                required
-              />
-              <Field
-                label="Deliver to"
-                name="address_id"
-                type="select"
-                value={addressId}
-                onChange={(event) => {
-                  setAddressId(event.target.value);
-                  setCategoryErrors((current) => ({ ...current, address_id: undefined }));
-                }}
-                error={categoryErrors.address_id}
-                placeholder={addresses.length ? "Choose an address" : "No addresses yet"}
-                options={addresses.map((address) => ({
-                  value: String(address.address_id),
-                  label: `${address.description} · ${address.zone_name}${address.is_active ? " (active)" : ""}`,
-                }))}
-                required
-              />
-            </div>
-            <div className={styles.formActions}>
-              <button
-                type="submit"
-                className={`${styles.btn} ${styles.btnPrimary}`}
-                disabled={nearby.status === "loading"}
-              >
-                {nearby.status === "loading" ? "Finding…" : "Show businesses"}
-              </button>
-            </div>
-          </form>
+      <section className={`${styles.panel} ${own.panelGap}`} aria-labelledby="category-heading">
+        <div className={styles.panelHead}>
+          <div>
+            <h2 className={styles.sectionTitle} id="category-heading">
+              Browse by category
+            </h2>
+            <p className={styles.sectionText}>Businesses in your zone come first, then the fastest zones</p>
+          </div>
+        </div>
+        <form className={own.panelPad} onSubmit={handleCategory} noValidate>
+          <fieldset className={own.categoryField}>
+            <legend className={styles.label}>
+              Category
+              <span className="dz-sr"> (required)</span>
+            </legend>
+            {categories.length === 0 ? (
+              <p className={own.resultEmpty}>No categories yet</p>
+            ) : (
+              <div className={own.categoryGrid}>
+                {categories.map((item) => {
+                  const selected = category === item.category;
+                  return (
+                    <button
+                      type="button"
+                      key={item.category}
+                      className={`${own.category} ${selected ? own.categoryOn : ""}`}
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setCategory(item.category);
+                        setCategoryErrors((current) => ({ ...current, category: undefined }));
+                      }}
+                    >
+                      <span className={own.categoryName}>{item.category}</span>
+                      <span className={own.categoryCount}>
+                        {formatNumber(item.number_of_businesses)} {pluralize(item.number_of_businesses, "business", "businesses")}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {categoryErrors.category && <p className={styles.errorText}>{categoryErrors.category}</p>}
+          </fieldset>
+
+          <div className={own.categoryActions}>
+            <Field
+              label="Deliver to"
+              name="address_id"
+              type="select"
+              value={addressId}
+              onChange={(event) => {
+                setAddressId(event.target.value);
+                setCategoryErrors((current) => ({ ...current, address_id: undefined }));
+              }}
+              error={categoryErrors.address_id}
+              placeholder={addresses.length ? "Choose an address" : "No addresses yet"}
+              options={addresses.map((address) => ({
+                value: String(address.address_id),
+                label: `${address.description} · ${address.zone_name}${address.is_active ? " (active)" : ""}`,
+              }))}
+              required
+            />
+            <button
+              type="submit"
+              className={`${styles.btn} ${styles.btnPrimary}`}
+              disabled={nearby.status === "loading"}
+            >
+              {nearby.status === "loading" ? "Finding…" : "Show businesses"}
+            </button>
+          </div>
 
           {nearby.status === "error" && (
-            <div style={{ marginTop: 14 }}>
+            <div className={own.panelMessage}>
               <StatusBanner tone="error">{nearby.message}</StatusBanner>
             </div>
           )}
 
           {nearby.status === "ready" && (
-            <div className={own.resultList}>
-              <p className={styles.resultCount}>
-                {formatNumber(nearby.rows.length)} {pluralize(nearby.rows.length, "business", "businesses")} selling {nearby.category}
-              </p>
-              {nearby.rows.length === 0 ? (
-                <EmptyState title="Nobody sells this right now.">
-                  Choose another category.
-                </EmptyState>
-              ) : (
-                nearby.rows.map((row) => (
-                  <ResultButton
-                    key={row.business_id}
-                    title={row.business_name}
-                    meta={`${row.zone_name}${
-                      row.zone_avg_delivery_time !== null && row.zone_avg_delivery_time !== undefined
-                        ? ` · zone delivers in about ${Math.round(Number(row.zone_avg_delivery_time))} min`
-                        : ""
-                    }`}
-                    tag={
-                      Number(row.same_zone) === 1 ? (
-                        <span className={`${own.tag} ${own.tagOk}`}>Delivers here</span>
-                      ) : (
-                        <span className={own.tag}>Other zone</span>
-                      )
-                    }
-                    onOpen={() => setOpenId(row.business_id)}
-                  />
-                ))
-              )}
-              {nearby.rows.some((row) => Number(row.same_zone) !== 1) && (
-                <p className={styles.note}>
-                  You can only order from businesses in the zone of your active
-                  address. To order from another zone, make an address there active.
-                </p>
-              )}
-            </div>
+            <Results
+              count={`${formatNumber(nearby.rows.length)} ${pluralize(nearby.rows.length, "business", "businesses")} selling ${nearby.category}`}
+              empty={nearby.rows.length === 0 ? "Nobody sells this right now. Choose another category." : null}
+            >
+              {nearby.rows.map((row) => (
+                <ResultRow
+                  key={row.business_id}
+                  title={row.business_name}
+                  meta={`${row.zone_name}${
+                    row.zone_avg_delivery_time !== null && row.zone_avg_delivery_time !== undefined
+                      ? ` · about ${Math.round(Number(row.zone_avg_delivery_time))} min to deliver`
+                      : ""
+                  }`}
+                  tag={
+                    Number(row.same_zone) === 1 ? (
+                      <span className={`${own.tag} ${own.tagOk}`}>Delivers here</span>
+                    ) : (
+                      <span className={own.tag}>Other zone</span>
+                    )
+                  }
+                  onOpen={() => setOpenId(row.business_id)}
+                />
+              ))}
+            </Results>
           )}
-        </section>
-      </div>
+          {nearby.status === "ready" && nearby.rows.some((row) => Number(row.same_zone) !== 1) && (
+            <p className={own.zoneNote}>
+              You can only order from businesses in the zone of your active
+              address. To order from another zone, make an address there active.
+            </p>
+          )}
+        </form>
+      </section>
 
       <BusinessDialog businessId={openId} onClose={() => setOpenId(null)} />
     </>

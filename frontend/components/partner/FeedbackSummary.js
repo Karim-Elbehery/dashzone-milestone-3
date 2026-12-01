@@ -1,5 +1,5 @@
 import { formatNumber, formatRating, pluralize } from "@/lib/format";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 const STARS = [
   { key: "five_star", label: "5 stars" },

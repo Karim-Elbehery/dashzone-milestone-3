@@ -16,7 +16,7 @@ import {
   registerBusiness,
   updateBusiness,
 } from "@/lib/partner-api";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 export default function BusinessView() {
   const router = useRouter();
@@ -150,7 +150,6 @@ export default function BusinessView() {
     return (
       <>
         <PageHeader
-          eyebrow="Partner workspace"
           title="My business"
           description="Your storefront details, hours and contact information."
         />
@@ -163,7 +162,6 @@ export default function BusinessView() {
     return (
       <>
         <PageHeader
-          eyebrow="Partner workspace"
           title="My business"
           description="Your storefront details, hours and contact information."
         />
@@ -193,7 +191,6 @@ export default function BusinessView() {
   return (
     <>
       <PageHeader
-        eyebrow="Partner workspace"
         title="My business"
         description="Your storefront details, hours and contact information."
       />

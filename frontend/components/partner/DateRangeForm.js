@@ -1,7 +1,7 @@
 "use client";
 
 import Field from "@/components/partner/Field";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 const PRESETS = [
   { days: 7, label: "Last 7 days" },

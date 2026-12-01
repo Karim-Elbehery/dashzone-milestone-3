@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Field from "@/components/rider/Field";
 import StatusBanner from "@/components/rider/StatusBanner";
 import { getMe, loginRider, logoutRider } from "@/lib/rider-api";
-import styles from "@/app/rider/rider.module.css";
+import styles from "@/components/rider/styles";
 
 export default function RiderLoginPage() {
   const router = useRouter();

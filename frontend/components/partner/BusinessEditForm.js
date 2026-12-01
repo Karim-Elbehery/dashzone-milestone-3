@@ -4,7 +4,7 @@ import { useState } from "react";
 import Field from "@/components/partner/Field";
 import { toInputTime } from "@/lib/format";
 import { hasErrors, validateBusinessUpdate } from "@/lib/validation";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 export default function BusinessEditForm({ business, submitting = false, onSubmit }) {
   const [form, setForm] = useState({

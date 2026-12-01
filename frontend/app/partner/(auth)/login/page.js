@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Field from "@/components/partner/Field";
 import StatusBanner from "@/components/partner/StatusBanner";
 import { getMe, loginPartner, logoutPartner } from "@/lib/partner-api";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 const OTHER_TYPE_LABEL = {
   customer: "customer",

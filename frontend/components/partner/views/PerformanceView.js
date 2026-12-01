@@ -21,7 +21,7 @@ import {
   todayISO,
 } from "@/lib/format";
 import { validateDateRange } from "@/lib/validation";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 const PRESET_DAYS = [7, 30, 90];
 
@@ -163,7 +163,6 @@ export default function PerformanceView() {
 
   const header = (
     <PageHeader
-      eyebrow="Partner workspace"
       title="Performance"
       description="Sales for a period you choose, plus all-time customer feedback."
     />

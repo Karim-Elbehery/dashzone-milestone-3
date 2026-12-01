@@ -9,13 +9,17 @@ import {
   markDelivered,
   markPickedUp,
 } from "@/lib/rider-api";
-import styles from "@/app/rider/rider.module.css";
+import styles from "@/components/rider/styles";
 
-function formatDateTime(value) {
+function formatTime(value) {
   if (!value) return "—";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-GB");
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
+
+const STAGES = ["Assigned", "Picked Up", "Delivered"];
 
 export default function DeliveriesView() {
   const [deliveries, setDeliveries] = useState([]);
@@ -27,7 +31,7 @@ export default function DeliveriesView() {
     setLoading(true);
     const result = await getActiveDeliveries();
     if (result.ok) setDeliveries(result.data || []);
-    else setBanner({ tone: "error", title: "Could not load deliveries.", text: result.message });
+    else setBanner({ tone: "error", title: "Could not load deliveries", text: result.message });
     setLoading(false);
   }
 
@@ -48,7 +52,7 @@ export default function DeliveriesView() {
     setBusyId(null);
 
     if (!result.ok) {
-      setBanner({ tone: "error", title: "The delivery was not updated.", text: result.message });
+      setBanner({ tone: "error", title: "The delivery was not updated", text: result.message });
       return;
     }
 
@@ -59,9 +63,8 @@ export default function DeliveriesView() {
   return (
     <>
       <PageHeader
-        eyebrow="My deliveries"
-        title="Active deliveries"
-        description="See each assigned delivery and move it through the correct journey stage."
+        title="Deliveries"
+        description="Pick up each order, then mark it delivered at the door"
       />
 
       {banner && (
@@ -71,48 +74,68 @@ export default function DeliveriesView() {
       )}
 
       {loading ? (
-        <div className={styles.loadingBlock}>Loading deliveries…</div>
+        <div className={styles.skeletonGrid} role="status">
+          <span className="dz-sr">Loading deliveries…</span>
+          {[0, 1].map((i) => (
+            <span key={i} className={`${styles.skeleton} ${styles.skeletonTicket}`} />
+          ))}
+        </div>
       ) : deliveries.length === 0 ? (
-        <div className={`${styles.card} ${styles.emptyLarge}`}>
-          <div>
-            <span className={styles.statIcon} aria-hidden="true"><Icon name="route" size={18} /></span>
-            <p className={styles.switchTitle}>No active deliveries</p>
-            <p className={styles.switchHint}>New assignments will appear here.</p>
-          </div>
+        <div className={styles.empty}>
+          <p className={styles.emptyTitle}>No active deliveries</p>
+          <p className={styles.emptyText}>New assignments appear here while you are taking orders.</p>
         </div>
       ) : (
-        <div className={styles.deliveryGrid}>
+        <div className={styles.ticketGrid}>
           {deliveries.map((delivery) => {
             const picked = delivery.status === "Picked Up";
             const busy = busyId === delivery.delivery_id;
+            const stage = STAGES.indexOf(delivery.status);
 
             return (
-              <article className={styles.deliveryCard} key={delivery.delivery_id}>
-                <div className={styles.cardHead}>
-                  <div>
-                    <p className={styles.eyebrow}>Delivery #{delivery.delivery_id}</p>
-                    <h2>{delivery.business_name}</h2>
-                  </div>
-                  <span className={styles.statusPill} data-status={delivery.status}>{delivery.status}</span>
+              <article className={styles.ticket} key={delivery.delivery_id}>
+                <div className={styles.ticketHead}>
+                  <span className={styles.ticketNo}>Delivery #{delivery.delivery_id}</span>
+                  <span className={`${styles.badge} ${picked ? styles.badgeActive : styles.badgePending}`}>
+                    {delivery.status}
+                  </span>
                 </div>
 
-                <dl className={styles.details}>
-                  <div><dt>Customer</dt><dd>{delivery.customer_name}</dd></div>
-                  <div><dt>Address</dt><dd>{delivery.address_description}</dd></div>
-                  <div><dt>Zone</dt><dd>{delivery.zone_name}</dd></div>
-                  <div><dt>Order</dt><dd>#{delivery.order_id}</dd></div>
-                  <div><dt>Assigned</dt><dd>{formatDateTime(delivery.assigned_at)}</dd></div>
-                </dl>
+                <ol className={styles.route}>
+                  <li className={styles.routeStop}>
+                    <span className={styles.routeLabel}>Pick up</span>
+                    <span className={styles.routeName}>{delivery.business_name}</span>
+                  </li>
+                  <li className={`${styles.routeStop} ${styles.routeEnd}`}>
+                    <span className={styles.routeLabel}>Drop off</span>
+                    <span className={styles.routeName}>{delivery.customer_name}</span>
+                    <span className={styles.routeMeta}>
+                      {[delivery.address_description, delivery.zone_name].filter(Boolean).join(" · ")}
+                    </span>
+                  </li>
+                </ol>
 
-                <div
-                  className={styles.progress}
-                  style={{ "--progress": picked ? 0.5 : 0 }}
-                  aria-label={`Journey stage: ${delivery.status}`}
-                >
-                  <span className={`${styles.progressDone} ${picked ? "" : styles.progressCurrent}`}>Assigned</span>
-                  <span className={picked ? `${styles.progressDone} ${styles.progressCurrent}` : ""}>Picked Up</span>
-                  <span>Delivered</span>
+                <div className={styles.ticketTear} aria-hidden="true" />
+
+                <div className={styles.ticketFacts}>
+                  <span>
+                    Order <b>#{delivery.order_id}</b>
+                  </span>
+                  <span>
+                    Assigned <b>{formatTime(delivery.assigned_at)}</b>
+                  </span>
                 </div>
+
+                <ol className={styles.stages} aria-label={`Journey stage: ${delivery.status}`}>
+                  {STAGES.map((name, index) => (
+                    <li
+                      key={name}
+                      className={index < stage ? styles.stageDone : index === stage ? styles.stageNow : undefined}
+                    >
+                      {name === "Picked Up" ? "Picked up" : name}
+                    </li>
+                  ))}
+                </ol>
 
                 <button
                   type="button"
@@ -120,7 +143,8 @@ export default function DeliveriesView() {
                   onClick={() => act(delivery)}
                   disabled={busy}
                 >
-                  {busy ? "Updating…" : picked ? "Mark as Delivered" : "Mark as Picked Up"}
+                  {busy ? "Updating…" : picked ? "Mark as delivered" : "Mark as picked up"}
+                  {!busy && <Icon name="arrow" size={16} />}
                 </button>
               </article>
             );

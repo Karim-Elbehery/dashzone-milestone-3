@@ -17,7 +17,7 @@ import {
   getRecommended,
 } from "@/lib/customer-api";
 import { formatNumber, pluralize } from "@/lib/format";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 import own from "@/app/customer/customer.module.css";
 
 // 3.6b: my favorite products and businesses, and the products recommended
@@ -81,7 +81,6 @@ export default function FavoritesView() {
 
   const header = (
     <PageHeader
-      eyebrow="Customer"
       title="Favorites"
       description="The products and businesses you saved, and picks based on what you order."
     />

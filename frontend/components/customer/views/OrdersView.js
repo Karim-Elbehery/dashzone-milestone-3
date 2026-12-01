@@ -34,7 +34,7 @@ import {
 import { validateFeedback } from "@/lib/customer-validation";
 import { formatEGP, formatNumber, pluralize } from "@/lib/format";
 import { hasErrors } from "@/lib/validation";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 import own from "@/app/customer/customer.module.css";
 
 const FILTERS = [
@@ -71,7 +71,7 @@ function stepTime(sub, step) {
 
 function Progress({ sub, orderDate }) {
   if (sub.status === "Cancelled") {
-    return <p className={own.cancelledNote}>This part of the order was cancelled.</p>;
+    return <p className={own.cancelledNote}>This part of the order was cancelled</p>;
   }
   const current = stepIndex(sub.status);
   return (
@@ -252,9 +252,8 @@ export default function OrdersView() {
 
   const header = (
     <PageHeader
-      eyebrow="Customer"
-      title="My orders"
-      description="Each business in an order is delivered separately, so each part shows its own progress."
+      title="Orders"
+      description="Each shop in an order is delivered separately, so each part has its own progress"
       actions={
         view.status === "ready" && (
           <button
@@ -262,7 +261,7 @@ export default function OrdersView() {
             className={`${styles.btn} ${styles.btnSecondary}`}
             onClick={() => load()}
           >
-            <CustomerIcon name="refresh" size={18} />
+            <CustomerIcon name="refresh" size={16} />
             Refresh
           </button>
         )
@@ -283,7 +282,7 @@ export default function OrdersView() {
     return (
       <>
         {header}
-        <StatusBanner tone="error" title="Could not load your orders.">
+        <StatusBanner tone="error" title="Could not load your orders">
           {view.message}
         </StatusBanner>
       </>
@@ -312,7 +311,7 @@ export default function OrdersView() {
       {view.orders.length === 0 ? (
         <div className={styles.section}>
           <EmptyState
-            title="You have not ordered yet."
+            title="You have not ordered yet"
             actions={
               <Link href="/customer/browse" className={`${styles.btn} ${styles.btnPrimary}`}>
                 Browse businesses
@@ -342,7 +341,7 @@ export default function OrdersView() {
           </div>
 
           {shown.length === 0 ? (
-            <EmptyState title="No orders here.">Choose another filter.</EmptyState>
+            <EmptyState title="No orders here">Choose another filter.</EmptyState>
           ) : (
             <div className={own.list}>
               {shown.map((order) => {
@@ -378,9 +377,9 @@ export default function OrdersView() {
                       <div className={own.eta}>
                         <CustomerIcon name="clock" size={18} />
                         <span>
-                          Estimated arrival <strong>{formatTime(order.estimated_arrival)}</strong>{" "}
-                          ({relativeArrival(order.estimated_arrival, now || undefined)}). Based on
-                          the business&apos;s delivery time and how fast this zone really delivers.
+                          Arrives at <strong>{formatTime(order.estimated_arrival)}</strong>,{" "}
+                          {relativeArrival(order.estimated_arrival, now || undefined)}
+                          <span className={own.etaNote}>From the shop&apos;s preparation time and this zone&apos;s delivery speed</span>
                         </span>
                       </div>
                     )}

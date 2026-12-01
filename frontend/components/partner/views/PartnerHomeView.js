@@ -22,20 +22,100 @@ import {
   pluralize,
   todayISO,
 } from "@/lib/format";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
-function QuickLink({ href, icon, title, children }) {
+function BestSellers({ sales }) {
+  const ranked = [...sales]
+    .sort((a, b) => Number(b.revenue_per_product || 0) - Number(a.revenue_per_product || 0))
+    .slice(0, 5);
+  const top = Math.max(...ranked.map((row) => Number(row.revenue_per_product || 0)), 1);
+
   return (
-    <Link href={href} className={styles.cardLink}>
-      <span className={styles.stepNum} aria-hidden="true">
-        <Icon name={icon} size={15} />
-      </span>
-      <span className={styles.cardTitle}>{title}</span>
-      <span className={styles.cardText}>{children}</span>
-      <span className={styles.cardArrow}>
-        <Icon name="arrow" size={18} />
-      </span>
-    </Link>
+    <section className={styles.panel} aria-labelledby="best-heading">
+      <div className={styles.panelHead}>
+        <div>
+          <h2 className={styles.sectionTitle} id="best-heading">
+            Best sellers
+          </h2>
+          <p className={styles.sectionText}>Revenue by product, last 30 days</p>
+        </div>
+        <Link href="/partner/performance" className={styles.textLink}>
+          Full report <Icon name="arrow" size={14} />
+        </Link>
+      </div>
+
+      {ranked.length === 0 ? (
+        <p className={styles.panelEmpty}>No sales in the last 30 days</p>
+      ) : (
+        <ol className={styles.rowList}>
+          {ranked.map((row, index) => {
+            const revenue = Number(row.revenue_per_product || 0);
+            return (
+              <li className={styles.row} key={row.product_id}>
+                <span className={styles.rank}>{index + 1}</span>
+                <span className={styles.rowMain}>
+                  <span className={styles.rowTitle}>{row.product_name}</span>
+                  <span className={styles.meter} aria-hidden="true">
+                    <span
+                      className={`${styles.meterFill} ${index === 0 ? styles.meterLead : ""}`}
+                      style={{ width: `${(revenue / top) * 100}%` }}
+                    />
+                  </span>
+                </span>
+                <span className={styles.rowMeta}>{formatNumber(row.units_sold)} sold</span>
+                <span className={styles.rowValue}>{formatEGP(revenue)}</span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+  );
+}
+
+function Menu({ products }) {
+  const shown = products.slice(0, 6);
+
+  return (
+    <section className={styles.panel} aria-labelledby="menu-heading">
+      <div className={styles.panelHead}>
+        <div>
+          <h2 className={styles.sectionTitle} id="menu-heading">
+            Menu
+          </h2>
+          <p className={styles.sectionText}>
+            {products.filter((product) => product.is_available).length} of{" "}
+            {products.length} available
+          </p>
+        </div>
+        <Link href="/partner/products" className={styles.textLink}>
+          Manage <Icon name="arrow" size={14} />
+        </Link>
+      </div>
+
+      {shown.length === 0 ? (
+        <p className={styles.panelEmpty}>No products yet</p>
+      ) : (
+        <ul className={styles.rowList}>
+          {shown.map((product) => (
+            <li className={styles.row} key={product.product_id}>
+              <span
+                className={`${styles.dot} ${product.is_available ? styles.dotOn : ""}`}
+                aria-hidden="true"
+              />
+              <span className={styles.rowMain}>
+                <span className={styles.rowTitle}>{product.product_name}</span>
+                <span className={styles.rowSub}>
+                  {product.category}
+                  {!product.is_available && " · Unavailable"}
+                </span>
+              </span>
+              <span className={styles.rowValue}>{formatEGP(product.final_price)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -94,11 +174,7 @@ export default function PartnerHomeView() {
   if (view.status === "loading") {
     return (
       <>
-        <PageHeader
-          eyebrow="Partner workspace"
-          title="Home"
-          description="A quick look at your business, products and recent sales."
-        />
+        <PageHeader title="Home" description="Your business, menu and recent sales" />
         <LoadingBlock variant="stats" />
         <div className={styles.section}>
           <LoadingBlock variant="page" />
@@ -110,12 +186,8 @@ export default function PartnerHomeView() {
   if (view.status === "error") {
     return (
       <>
-        <PageHeader
-          eyebrow="Partner workspace"
-          title="Home"
-          description="A quick look at your business, products and recent sales."
-        />
-        <StatusBanner tone="error" title="Could not load your workspace.">
+        <PageHeader title="Home" description="Your business, menu and recent sales" />
+        <StatusBanner tone="error" title="Could not load your workspace">
           <p>{view.message}</p>
           <div className={styles.bannerActions}>
             <button
@@ -126,7 +198,7 @@ export default function PartnerHomeView() {
                 setAttempt((current) => current + 1);
               }}
             >
-              <Icon name="refresh" size={17} />
+              <Icon name="refresh" size={16} />
               Try again
             </button>
           </div>
@@ -146,14 +218,63 @@ export default function PartnerHomeView() {
     0,
   );
   const available = products.filter((product) => product.is_available).length;
-  const businessName = business?.business_name || me?.name;
+
+  if (!business) {
+    return (
+      <>
+        <PageHeader title="Home" description={`Signed in as @${me?.username}`} />
+        <div className={styles.onboarding}>
+          <p className={styles.eyebrow}>Getting started</p>
+          <h2 className={styles.onboardingTitle}>Register your business to start selling</h2>
+          <p className={styles.onboardingText}>
+            Add your business details once. An admin reviews them, and after
+            approval your products can go live on the marketplace.
+          </p>
+          <ol className={styles.steps}>
+            <li className={styles.step}>
+              <span className={styles.stepNum} aria-hidden="true">1</span>
+              <span className={styles.stepText}>
+                <strong>Register your business.</strong> Name, zone, opening
+                hours and contact details.
+              </span>
+            </li>
+            <li className={styles.step}>
+              <span className={styles.stepNum} aria-hidden="true">2</span>
+              <span className={styles.stepText}>
+                <strong>Add products.</strong> You can prepare the list while
+                approval is pending.
+              </span>
+            </li>
+            <li className={styles.step}>
+              <span className={styles.stepNum} aria-hidden="true">3</span>
+              <span className={styles.stepText}>
+                <strong>Go live.</strong> Once approved, customers can order
+                from your business.
+              </span>
+            </li>
+          </ol>
+          <div className={styles.onboardingActions}>
+            <Link href="/partner/business" className={`${styles.btn} ${styles.btnPrimary}`}>
+              Register your business
+            </Link>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
       <PageHeader
-        eyebrow="Partner workspace"
-        title="Home"
-        description={`Signed in as @${me?.username}.`}
+        title={business.business_name || me?.name}
+        description={[
+          business.business_type,
+          business.business_type === "Restaurant" ? business.cuisine_type : null,
+          business.zone_name,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+        actions={<StatusBadge status={business.status} />}
       />
 
       {partial && (
@@ -162,187 +283,63 @@ export default function PartnerHomeView() {
         </StatusBanner>
       )}
 
-      {!business && (
-        <div className={styles.onboarding}>
-          <p className={styles.eyebrow}>Getting started</p>
-          <h2 className={styles.onboardingTitle}>
-            You have not registered a business yet.
-          </h2>
-          <p className={styles.onboardingText}>
-            Add your business details once. An admin reviews them, and after
-            approval your products can go live on the marketplace.
+      {business.status === "Pending" && (
+        <StatusBanner tone="warning" title="Waiting for admin approval">
+          You can prepare products now. They go live after approval.
+        </StatusBanner>
+      )}
+
+      {business.status === "Suspended" && (
+        <StatusBanner tone="error" title="Your business is suspended">
+          <p>{business.suspension_reason}</p>
+          <p>
+            You can still view details and deactivate products. Product
+            changes that add or reactivate items are blocked.
           </p>
-          <ol className={styles.steps}>
-            <li className={styles.step}>
-              <span className={styles.stepNum} aria-hidden="true">
-                1
-              </span>
-              <span className={styles.stepText}>
-                <strong>Register your business.</strong> Name, zone, opening
-                hours and contact details.
-              </span>
-            </li>
-            <li className={styles.step}>
-              <span className={styles.stepNum} aria-hidden="true">
-                2
-              </span>
-              <span className={styles.stepText}>
-                <strong>Add products.</strong> You can prepare the list while
-                approval is pending.
-              </span>
-            </li>
-            <li className={styles.step}>
-              <span className={styles.stepNum} aria-hidden="true">
-                3
-              </span>
-              <span className={styles.stepText}>
-                <strong>Go live.</strong> Once approved, customers can order
-                from your business.
-              </span>
-            </li>
-          </ol>
-          <div className={styles.onboardingActions}>
-            <Link
-              href="/partner/business"
-              className={`${styles.btn} ${styles.btnPrimary}`}
-            >
-              Register your business
-            </Link>
-          </div>
-        </div>
+        </StatusBanner>
       )}
 
-      {business && (
-        <>
-          {business.status === "Pending" && (
-            <StatusBanner
-              tone="warning"
-              title="Your business is waiting for admin approval."
-            >
-              You can prepare products now. They go live after approval.
-            </StatusBanner>
-          )}
-
-          {business.status === "Active" && (
-            <StatusBanner tone="success" title="Your business is live.">
-              Customers can find your business and order your available
-              products.
-            </StatusBanner>
-          )}
-
-          {business.status === "Suspended" && (
-            <StatusBanner
-              tone="error"
-              title="Your business is suspended."
-            >
-              <p>{business.suspension_reason}</p>
-              <p>
-                You can still view details and deactivate products. Product
-                changes that add or reactivate items are blocked.
-              </p>
-            </StatusBanner>
-          )}
-
-          {business.status === "Rejected" && (
-            <StatusBanner
-              tone="error"
-              title="Your business was rejected."
-            >
-              <p>{business.suspension_reason || "The details did not pass review."}</p>
-              <p>You can register again with corrected details.</p>
-            </StatusBanner>
-          )}
-
-          <section className={styles.section} aria-labelledby="overview-heading">
-            <div className={styles.sectionHead}>
-              <div>
-                <h2 className={styles.sectionTitle} id="overview-heading">
-                  {businessName}
-                </h2>
-                <p className={styles.sectionText}>
-                  {business.business_type}
-                  {business.business_type === "Restaurant" &&
-                    business.cuisine_type &&
-                    ` · ${business.cuisine_type}`}
-                  {business.zone_name && ` · ${business.zone_name}`}
-                </p>
-              </div>
-              <StatusBadge status={business.status} />
-            </div>
-
-            <div className={styles.statGrid}>
-              <div className={styles.statCard}>
-                <span className={styles.statLabel}>Revenue, last 30 days</span>
-                <span className={styles.statValue}>
-                  {formatEGP(totalRevenue)}
-                </span>
-                <span className={styles.statFoot}>
-                  From {pluralize(sales.length, "product", "products")} sold
-                </span>
-              </div>
-              <div className={styles.statCard}>
-                <span className={styles.statLabel}>Units sold, last 30 days</span>
-                <span className={styles.statValue}>{formatNumber(totalUnits)}</span>
-                <span className={styles.statFoot}>Across all products</span>
-              </div>
-              <div className={styles.statCard}>
-                <span className={styles.statLabel}>Products listed</span>
-                <span className={styles.statValue}>{formatNumber(products.length)}</span>
-                <span className={styles.statFoot}>
-                  {available} available now
-                </span>
-              </div>
-              <div className={styles.statCard}>
-                <span className={styles.statLabel}>Delivery time</span>
-                <span className={styles.statValue}>
-                  {business.expected_delivery_time}
-                  <span className={styles.statUnit}> min</span>
-                </span>
-                <span className={styles.statFoot}>
-                  {formatHours(business.opening_hour, business.closing_hour)}
-                </span>
-              </div>
-            </div>
-          </section>
-        </>
+      {business.status === "Rejected" && (
+        <StatusBanner tone="error" title="Your business was rejected">
+          <p>{business.suspension_reason || "The details did not pass review."}</p>
+          <p>You can register again with corrected details.</p>
+        </StatusBanner>
       )}
 
-      <section className={styles.section} aria-labelledby="workspace-heading">
-        <div className={styles.sectionHead}>
-          <div>
-            <h2 className={styles.sectionTitle} id="workspace-heading">
-              Your workspace
-            </h2>
-            <p className={styles.sectionText}>
-              Three places to keep things up to date.
-            </p>
-          </div>
+      <div className={styles.statGrid}>
+        <div className={styles.statCard}>
+          <span className={styles.statLabel}>Revenue, last 30 days</span>
+          <span className={styles.statValue}>{formatEGP(totalRevenue)}</span>
+          <span className={styles.statFoot}>
+            From {pluralize(sales.length, "product", "products")}
+          </span>
         </div>
+        <div className={styles.statCard}>
+          <span className={styles.statLabel}>Units sold, last 30 days</span>
+          <span className={styles.statValue}>{formatNumber(totalUnits)}</span>
+          <span className={styles.statFoot}>Across the whole menu</span>
+        </div>
+        <div className={styles.statCard}>
+          <span className={styles.statLabel}>Products listed</span>
+          <span className={styles.statValue}>{formatNumber(products.length)}</span>
+          <span className={styles.statFoot}>{available} available now</span>
+        </div>
+        <div className={styles.statCard}>
+          <span className={styles.statLabel}>Delivery time</span>
+          <span className={styles.statValue}>
+            {business.expected_delivery_time}
+            <span className={styles.statUnit}>min</span>
+          </span>
+          <span className={styles.statFoot}>
+            {formatHours(business.opening_hour, business.closing_hour)}
+          </span>
+        </div>
+      </div>
 
-        <div className={styles.cardGrid}>
-          <QuickLink
-            href="/partner/business"
-            icon="store"
-            title="My business"
-          >
-            {business
-              ? "Review details, change hours or website, and add a phone number."
-              : "Register your business to start selling on DashZone."}
-          </QuickLink>
-          <QuickLink href="/partner/products" icon="box" title="Products">
-            {business
-              ? "Add products, set prices and discounts, and control availability."
-              : "Product management opens after your business is registered."}
-          </QuickLink>
-          <QuickLink
-            href="/partner/performance"
-            icon="chart"
-            title="Performance"
-          >
-            Sales for a period you choose, plus all-time customer feedback.
-          </QuickLink>
-        </div>
-      </section>
+      <div className={`${styles.section} ${styles.panelGrid}`}>
+        <BestSellers sales={sales} />
+        <Menu products={products} />
+      </div>
     </>
   );
 }

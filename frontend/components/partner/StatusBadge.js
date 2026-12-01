@@ -1,5 +1,5 @@
 import { statusLabel, statusTone } from "@/lib/format";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 const TONES = {
   active: styles.badgeActive,

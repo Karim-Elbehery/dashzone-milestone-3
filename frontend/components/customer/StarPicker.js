@@ -1,7 +1,7 @@
 "use client";
 
 import CustomerIcon from "@/components/customer/CustomerIcon";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 import own from "@/app/customer/customer.module.css";
 
 const WORDS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];

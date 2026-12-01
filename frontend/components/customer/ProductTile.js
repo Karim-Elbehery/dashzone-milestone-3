@@ -4,7 +4,7 @@ import { useState } from "react";
 import AddToCartForm from "@/components/customer/AddToCartForm";
 import FavoriteButton from "@/components/customer/FavoriteButton";
 import { formatEGP } from "@/lib/format";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 import own from "@/app/customer/customer.module.css";
 
 // One product: name, business, category, price (with the old price when it

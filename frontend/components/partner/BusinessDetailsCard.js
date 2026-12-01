@@ -5,7 +5,7 @@ import {
   safeWebsiteUrl,
   websiteLabel,
 } from "@/lib/format";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 export default function BusinessDetailsCard({ business }) {
   const website = safeWebsiteUrl(business.link_website);

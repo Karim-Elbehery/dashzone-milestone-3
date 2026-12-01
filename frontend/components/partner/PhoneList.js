@@ -1,4 +1,4 @@
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 export default function PhoneList({ phones = [] }) {
   if (!phones.length) {

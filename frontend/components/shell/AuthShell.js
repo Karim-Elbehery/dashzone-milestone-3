@@ -1,204 +1,143 @@
 import Link from "next/link";
 import BrandMark from "@/components/BrandMark";
 import Icon from "@/components/partner/Icon";
+import OrderTicket from "@/components/ui/OrderTicket";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import s from "./auth.module.css";
 
+// Each role sees the ticket it works with, built from the seed data.
 const ROLES = {
   customer: {
-    label: "Customer",
-    title: "Order from restaurants and pharmacies near you.",
+    title: "Order from restaurants and pharmacies in your zone",
     points: [
-      ["search", "Search by name or browse a product category"],
-      ["receipt", "See how every total is built before you pay"],
-      ["truck", "Follow each part of an order to your door"],
+      "Search by name or browse a product category",
+      "See every fee and discount before you pay",
+      "Follow each part of an order to your door",
     ],
-    card: {
-      icon: "truck",
-      kicker: "Order on the way",
-      title: "Koshary El Tahrir",
-      meta: "Picked up · arriving in about 18 min",
-      steps: ["Placed", "Preparing", "Picked up", "Delivered"],
-      at: 2,
+    ticket: {
+      number: "Order #6",
+      status: "On the way",
+      statusTone: "action",
+      title: "Two shops, one delivery",
+      meta: "Maadi · ordered 18:02",
+      lines: [
+        { label: "Koshary El Tahrir", value: "EGP 120.00" },
+        { label: "Seif Pharmacy", value: "EGP 30.00" },
+        { label: "Delivery, 2 shops", value: "EGP 40.00" },
+      ],
+      total: { label: "Paid by card", value: "EGP 190.00" },
+      stages: ["Placed", "Preparing", "Picked up", "Delivered"],
+      stage: 2,
     },
   },
   partner: {
-    label: "Partner",
-    title: "Run your storefront on DashZone.",
+    title: "Run your restaurant or pharmacy on DashZone",
     points: [
-      ["shield", "Always see where your business stands"],
-      ["tag", "Set prices, discounts and availability"],
-      ["chart", "Sales and feedback for any period you pick"],
+      "Set prices, discounts and what is in stock",
+      "See where your business stands with admins",
+      "Sales and ratings for any period you pick",
     ],
-    card: {
-      icon: "chart",
-      kicker: "Revenue, last 30 days",
-      title: "Top product: Koshary Large",
-      meta: "Sorted by revenue from your sales report",
-      bars: [38, 52, 44, 70, 58, 82, 66, 92],
+    ticket: {
+      number: "Suborder #1",
+      status: "Preparing",
+      statusTone: "warn",
+      title: "Koshary El Tahrir",
+      meta: "For order #1 · rider 12 on the way",
+      lines: [
+        { qty: 2, label: "Koshary Large", value: "EGP 120.00" },
+      ],
+      total: { label: "Your share", value: "EGP 120.00" },
+      stages: ["Received", "Preparing", "Picked up"],
+      stage: 1,
     },
   },
   rider: {
-    label: "Rider",
-    title: "Deliver orders in your zone.",
+    title: "Deliver orders in your zone, at your own hours",
     points: [
-      ["bike", "Switch your availability with one tap"],
-      ["route", "Mark pick-ups and drop-offs as you go"],
-      ["star", "Earnings, speed and ratings for any period"],
+      "Turn your shift on and off with one switch",
+      "Mark each pick-up and drop-off as you go",
+      "Earnings and ratings for any period",
     ],
-    card: {
-      icon: "route",
-      kicker: "Next delivery",
-      title: "Pick up at the counter",
-      meta: "Then drop off to the customer's active address",
-      steps: ["Assigned", "Picked up", "Delivered"],
-      at: 1,
+    ticket: {
+      number: "Delivery #9",
+      status: "Picked up",
+      statusTone: "action",
+      title: "Koshary El Tahrir to Ahmed Salem",
+      meta: "Maadi · picked up 18:20",
+      lines: [
+        { label: "Order", value: "#6" },
+        { label: "Delivery fee", value: "EGP 20.00" },
+      ],
+      total: { label: "You earn", value: "EGP 16.00" },
+      stages: ["Assigned", "Picked up", "Delivered"],
+      stage: 1,
     },
   },
   admin: {
-    label: "Admin",
-    title: "Keep the marketplace healthy.",
+    title: "Keep the marketplace honest and running",
     points: [
-      ["store", "Approve, suspend or reinstate businesses"],
-      ["map", "Compare zones by speed, orders and commission"],
-      ["alert", "Catch orders whose totals do not match"],
+      "Approve, suspend or reinstate businesses",
+      "Set zone fees and compare delivery speed",
+      "Catch orders whose payments do not add up",
     ],
-    card: {
-      icon: "pulse",
-      kicker: "Platform health, today",
-      title: "Orders, riders and ratings",
-      meta: "From the platform health snapshot",
-      bars: [60, 64, 58, 72, 76, 70, 84, 80],
+    ticket: {
+      number: "Order #3",
+      status: "Mismatch",
+      statusTone: "danger",
+      title: "Payment does not match the order",
+      meta: "Flagged by the reconciliation check",
+      lines: [
+        { label: "Order total", value: "EGP 232.00" },
+        { label: "Payment received", value: "EGP 255.00" },
+        { label: "Difference", value: "EGP 23.00", flag: true },
+      ],
+      total: { label: "To review", value: "1 order" },
     },
   },
 };
-
-function PreviewCard({ card }) {
-  return (
-    <div className={s.preview}>
-      <div className={s.previewHead}>
-        <span className={s.previewIcon}>
-          <Icon name={card.icon} size={16} />
-        </span>
-        <span className={s.previewKicker}>{card.kicker}</span>
-        <span className={s.previewLive} aria-hidden="true" />
-      </div>
-      <p className={s.previewTitle}>{card.title}</p>
-      <p className={s.previewMeta}>{card.meta}</p>
-      {card.steps && (
-        <ol className={s.previewSteps} style={{ "--n": card.steps.length }}>
-          {card.steps.map((step, index) => (
-            <li
-              key={step}
-              className={index <= card.at ? s.previewStepDone : undefined}
-              style={{ "--i": index }}
-            >
-              <span />
-              {step}
-            </li>
-          ))}
-        </ol>
-      )}
-      {card.bars && (
-        <div className={s.previewBars} aria-hidden="true">
-          {card.bars.map((height, index) => (
-            <span key={index} style={{ "--h": `${height}%`, "--i": index }} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 export default function AuthShell({ role, children }) {
   const data = ROLES[role] || ROLES.customer;
 
   return (
     <div className={s.page}>
-      <aside className={s.showcase} aria-hidden="true">
-        <div className={s.showGrid} />
-        <div className={s.showGlow} />
-        <svg className={s.route} viewBox="0 0 560 420" fill="none">
-          <path
-            className={s.routeShadow}
-            d="M40 360c60-10 90-60 150-70s110 40 170 10 60-110 120-140 50-60 40-110"
-          />
-          <path
-            className={s.routeLine}
-            pathLength="1"
-            d="M40 360c60-10 90-60 150-70s110 40 170 10 60-110 120-140 50-60 40-110"
-          />
-          <circle className={s.routeStart} cx="40" cy="360" r="7" />
-          <circle className={s.routeEnd} cx="520" cy="50" r="10" />
-          <circle className={s.routeEndCore} cx="520" cy="50" r="4" />
-          <g className={s.courier} opacity="0">
-            <circle r="13" fill="#5ab9fc" fillOpacity="0.25" />
-            <circle r="6" fill="#ffffff" />
-            <animateMotion
-              dur="6s"
-              begin="2.4s"
-              repeatCount="indefinite"
-              keyPoints="0;1;1"
-              keyTimes="0;0.85;1"
-              calcMode="spline"
-              keySplines="0.4 0 0.2 1;0 0 1 1"
-              path="M40 360c60-10 90-60 150-70s110 40 170 10 60-110 120-140 50-60 40-110"
-            />
-            <animate
-              attributeName="opacity"
-              values="0;1;1;0"
-              keyTimes="0;0.08;0.85;1"
-              dur="6s"
-              begin="2.4s"
-              repeatCount="indefinite"
-            />
-          </g>
-        </svg>
-
-        <div className={s.showTop}>
-          <BrandMark size={32} />
-          <span className={s.showName}>DashZone</span>
-        </div>
-
-        <div className={s.showCard}>
-          <PreviewCard card={data.card} />
-        </div>
-
-        <div className={s.showCopy}>
-          <p className={s.showRole}>{data.label} workspace</p>
-          <p className={s.showTitle}>{data.title}</p>
-          <ul className={s.points}>
-            {data.points.map(([icon, text]) => (
-              <li key={text}>
-                <span className={s.pointIcon}>
-                  <Icon name={icon} size={15} />
-                </span>
-                {text}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </aside>
-
       <div className={s.formSide}>
         <header className={s.formTop}>
-          <Link href="/" className={s.back}>
-            <Icon name="arrow" size={16} className={s.backIcon} />
-            Back to start
-          </Link>
-          <Link href="/" className={s.mobileBrand}>
-            <BrandMark size={28} />
+          <Link href="/" className={s.brand}>
+            <BrandMark size={20} />
             <span>DashZone</span>
           </Link>
-          <ThemeToggle className={s.toggle} />
+          <div className={s.topActions}>
+            <Link href="/" className={s.back}>
+              Home
+            </Link>
+            <ThemeToggle />
+          </div>
         </header>
 
-        <div className={s.formWrap}>{children}</div>
+        <main className={s.formWrap} id="main-content">
+          {children}
+        </main>
 
-        <footer className={s.formFoot}>
-          Team 117 · Database I, Winter 2026
-        </footer>
+        <footer className={s.formFoot}>Team 117 · Database I, Winter 2026</footer>
       </div>
+
+      <aside className={s.showcase} aria-label="What this workspace is for">
+        <div className={s.showInner}>
+          <OrderTicket {...data.ticket} className={s.ticket} />
+          <div className={s.showCopy}>
+            <p className={s.showTitle}>{data.title}</p>
+            <ul className={s.points}>
+              {data.points.map((text) => (
+                <li key={text}>
+                  <Icon name="check" size={16} />
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </aside>
     </div>
   );
 }

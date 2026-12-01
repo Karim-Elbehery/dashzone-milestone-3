@@ -1,5 +1,5 @@
 import Icon from "@/components/partner/Icon";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 const TONES = {
   success: styles.bannerSuccess,

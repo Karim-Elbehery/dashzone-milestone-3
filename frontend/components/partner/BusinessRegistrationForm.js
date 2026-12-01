@@ -7,7 +7,7 @@ import {
   hasErrors,
   validateBusinessRegistration,
 } from "@/lib/validation";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 function initialForm(business) {
   if (!business) {

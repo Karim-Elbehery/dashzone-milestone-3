@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import Icon from "@/components/partner/Icon";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 export default function Modal({ open, onClose, title, description, children }) {
   const panelRef = useRef(null);

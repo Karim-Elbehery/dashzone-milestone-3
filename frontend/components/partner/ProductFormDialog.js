@@ -6,7 +6,7 @@ import Modal from "@/components/partner/Modal";
 import StatusBanner from "@/components/partner/StatusBanner";
 import { formatEGP } from "@/lib/format";
 import { hasErrors, validateProduct } from "@/lib/validation";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 export default function ProductFormDialog({
   product = null,

@@ -1,165 +1,258 @@
 @import "tailwindcss";
 
-/* DashZone design tokens.
-   Cool grey ground with one cobalt accent in the light theme; blue-black ground with a sky-blue
-   accent in the dark theme. Every workspace module reads these names, so a theme switch only
-   swaps this block. One radius scale, one easing family, one shadow ladder. */
+/* DashZone tokens: paper and ember.
+   One warm stone ramp for every surface, one ember accent for the main action, the selection
+   and the figure that matters. Dark mode swaps this block only. */
 :root {
   color-scheme: light;
 
-  --bg: #eef0f3;
-  --bg-deep: #e4e7ec;
+  --bg: #f7f6f3;
+  --bg-deep: #efede8;
+  --paper: #f7f4ee;
+  --paper-2: #efe9df;
+  --sidebar: #eeebe5;
   --surface: #ffffff;
-  --surface-2: #f7f8fa;
-  --surface-3: #f0f2f5;
-  --ink: #0b0c0e;
-  --ink-2: #2a2e36;
-  --muted: #5d6470;
-  --faint: #8a909b;
-  --line: rgba(11, 12, 14, 0.085);
-  --line-strong: rgba(11, 12, 14, 0.16);
+  --surface-2: #fbfaf8;
+  --surface-3: #f2f0ec;
+  --surface-hover: #f5f3ef;
+  --tint: rgba(28, 25, 23, 0.045);
+  --tint-strong: rgba(28, 25, 23, 0.075);
+  --avatar: #e6e2db;
 
-  --action: #1f2de6;
-  --action-strong: #1722b8;
+  --ink: #1c1917;
+  --ink-2: #57534e;
+  --muted: #736d67;
+  --line: rgba(28, 25, 23, 0.08);
+  --line-strong: rgba(28, 25, 23, 0.15);
+
+  --action: #c2410c;
+  --action-strong: #9a3412;
   --action-ink: #ffffff;
-  --action-soft: #e9ebfd;
-  --action-line: rgba(31, 45, 230, 0.22);
-  --ring: rgba(31, 45, 230, 0.28);
+  --action-soft: #fbede5;
+  --action-line: rgba(194, 65, 12, 0.24);
+  --ring: rgba(194, 65, 12, 0.38);
 
-  --ok: #11734a;
-  --ok-soft: #e4f4ec;
-  --ok-line: rgba(17, 115, 74, 0.2);
-  --warn: #8a5200;
-  --warn-soft: #fcf2df;
-  --warn-line: rgba(138, 82, 0, 0.2);
-  --danger: #b4231b;
-  --danger-soft: #fceceb;
-  --danger-line: rgba(180, 35, 27, 0.2);
-  --star: #e2a200;
+  --ok: #15803d;
+  --ok-soft: #ebf5ee;
+  --ok-line: rgba(21, 128, 61, 0.22);
+  --warn: #a16207;
+  --warn-soft: #faf2e1;
+  --warn-line: rgba(161, 98, 7, 0.22);
+  --danger: #c8261e;
+  --danger-soft: #fcedec;
+  --danger-line: rgba(200, 38, 30, 0.22);
+  --star: #d97706;
 
-  --sidebar: #ffffff;
-  --overlay: rgba(9, 11, 16, 0.42);
-  --skeleton-a: #e6e9ee;
-  --skeleton-b: #f3f4f7;
+  --ticket-bg: #fffdf9;
+  --overlay: rgba(28, 25, 23, 0.32);
+  --skeleton: #ebe8e3;
 
-  --r-xs: 6px;
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 22px;
-  --r-pill: 999px;
+  /* Elevation: a hairline, a contact shadow and a soft ambient one, all in the ink's own hue */
+  --shadow-1:
+    0 1px 1px rgba(28, 25, 23, 0.03),
+    0 2px 4px -1px rgba(28, 25, 23, 0.05),
+    0 6px 16px -6px rgba(28, 25, 23, 0.08);
+  --shadow-2:
+    0 1px 1px rgba(28, 25, 23, 0.04),
+    0 4px 8px -2px rgba(28, 25, 23, 0.06),
+    0 18px 36px -12px rgba(28, 25, 23, 0.14);
+  --shadow-pop:
+    0 2px 4px rgba(28, 25, 23, 0.05),
+    0 14px 28px -8px rgba(28, 25, 23, 0.14),
+    0 40px 80px -24px rgba(28, 25, 23, 0.24);
+  --shadow-lift:
+    0 1px 1px rgba(28, 25, 23, 0.04),
+    0 8px 16px -4px rgba(28, 25, 23, 0.08),
+    0 24px 48px -16px rgba(28, 25, 23, 0.16);
+  --btn-hi: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 
-  --shadow-1: 0 1px 2px rgba(11, 12, 14, 0.04), 0 1px 1px rgba(11, 12, 14, 0.02);
-  --shadow-2: 0 1px 2px rgba(11, 12, 14, 0.04), 0 8px 24px -8px rgba(11, 12, 14, 0.1);
-  --shadow-3: 0 2px 4px rgba(11, 12, 14, 0.04), 0 24px 56px -16px rgba(11, 12, 14, 0.22);
-  --shadow-pop: 0 0 0 1px rgba(11, 12, 14, 0.06), 0 24px 64px -12px rgba(11, 12, 14, 0.3);
-  --inset-hi: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  /* Surfaces get a faint top-lit tone shift inside one neutral */
+  --sheen: linear-gradient(180deg, #ffffff 0%, #fdfcfa 100%);
+  --ticket-sheen: linear-gradient(180deg, #fffefb 0%, #fdfaf4 100%);
+  --edge-hi: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --m-in: 160ms;
-  --m-out: 120ms;
-  --m-press: 90ms;
+  /* Raised controls: secondary buttons, segmented thumbs, keys */
+  --control-top: #ffffff;
+  --control-bottom: #f7f6f3;
+  --control-ring: rgba(28, 25, 23, 0.13);
+  --control-ring-hover: rgba(28, 25, 23, 0.2);
+  --control-hi: rgba(255, 255, 255, 1);
+  --control-shadow:
+    0 1px 2px rgba(28, 25, 23, 0.07),
+    0 2px 4px -2px rgba(28, 25, 23, 0.06);
+  --control-press: inset 0 1px 2px rgba(28, 25, 23, 0.1);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  /* The primary button: ember with a lit top edge and a darker rim */
+  --action-top: #d65219;
+  --action-rim: #8f3010;
+  --action-glow: rgba(154, 52, 18, 0.28);
+
+  /* Recessed wells: inputs, segmented tracks, switch tracks */
+  --field: #ffffff;
+  --well: #efede8;
+  --well-shadow: inset 0 1px 2px rgba(28, 25, 23, 0.07);
+  --field-shadow: inset 0 1px 1.5px rgba(28, 25, 23, 0.06);
+
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --d-fast: 140ms;
+  --d-menu: 200ms;
+  --d-enter: 380ms;
+
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 html[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0a0d14;
-  --bg-deep: #070910;
-  --surface: #10141e;
-  --surface-2: #141927;
-  --surface-3: #1a2030;
-  --ink: #e9edf3;
-  --ink-2: #c3c9d4;
-  --muted: #8891a1;
-  --faint: #636b7a;
-  --line: rgba(233, 237, 243, 0.075);
-  --line-strong: rgba(233, 237, 243, 0.15);
+  --bg: #161513;
+  --bg-deep: #12110f;
+  --paper: #161513;
+  --paper-2: #1e1c19;
+  --sidebar: #12110f;
+  --surface: #1c1a18;
+  --surface-2: #1f1d1b;
+  --surface-3: #262421;
+  --surface-hover: #23211e;
+  --tint: rgba(238, 235, 230, 0.05);
+  --tint-strong: rgba(238, 235, 230, 0.085);
+  --avatar: #2c2a26;
 
-  --action: #5ab9fc;
-  --action-strong: #84cbff;
-  --action-ink: #06101c;
-  --action-soft: rgba(90, 185, 252, 0.12);
-  --action-line: rgba(90, 185, 252, 0.3);
-  --ring: rgba(90, 185, 252, 0.36);
+  --ink: #eeebe6;
+  --ink-2: #aba69f;
+  --muted: #8d8780;
+  --line: rgba(238, 235, 230, 0.08);
+  --line-strong: rgba(238, 235, 230, 0.15);
 
-  --ok: #4fd39a;
-  --ok-soft: rgba(79, 211, 154, 0.11);
-  --ok-line: rgba(79, 211, 154, 0.26);
-  --warn: #f4bd5b;
-  --warn-soft: rgba(244, 189, 91, 0.11);
-  --warn-line: rgba(244, 189, 91, 0.26);
-  --danger: #ff7a70;
-  --danger-soft: rgba(255, 122, 112, 0.11);
-  --danger-line: rgba(255, 122, 112, 0.28);
-  --star: #f6c244;
+  --action: #ff7a45;
+  --action-strong: #ff9266;
+  --action-ink: #1a110b;
+  --action-soft: rgba(255, 122, 69, 0.12);
+  --action-line: rgba(255, 122, 69, 0.3);
+  --ring: rgba(255, 122, 69, 0.5);
 
-  --sidebar: #0c1019;
-  --overlay: rgba(2, 4, 8, 0.66);
-  --skeleton-a: #161b28;
-  --skeleton-b: #1e2535;
+  --ok: #4cc38a;
+  --ok-soft: rgba(76, 195, 138, 0.1);
+  --ok-line: rgba(76, 195, 138, 0.26);
+  --warn: #e3a53c;
+  --warn-soft: rgba(227, 165, 60, 0.1);
+  --warn-line: rgba(227, 165, 60, 0.26);
+  --danger: #f2615a;
+  --danger-soft: rgba(242, 97, 90, 0.1);
+  --danger-line: rgba(242, 97, 90, 0.28);
+  --star: #f0b44c;
 
-  --shadow-1: 0 0 0 1px rgba(0, 0, 0, 0.2);
-  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -12px rgba(0, 0, 0, 0.6);
-  --shadow-3: 0 2px 4px rgba(0, 0, 0, 0.4), 0 28px 64px -18px rgba(0, 0, 0, 0.75);
-  --shadow-pop: 0 0 0 1px rgba(233, 237, 243, 0.08), 0 28px 72px -12px rgba(0, 0, 0, 0.8);
-  --inset-hi: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --ticket-bg: #201e1b;
+  --overlay: rgba(0, 0, 0, 0.55);
+  --skeleton: #24221f;
+
+  /* On dark, depth is a lit top edge plus a deep shadow below */
+  --shadow-1:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.32),
+    0 8px 20px -10px rgba(0, 0, 0, 0.55);
+  --shadow-2:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 2px 4px rgba(0, 0, 0, 0.36),
+    0 20px 40px -16px rgba(0, 0, 0, 0.7);
+  --shadow-pop:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 4px 8px rgba(0, 0, 0, 0.4),
+    0 40px 80px -24px rgba(0, 0, 0, 0.8);
+  --shadow-lift:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 4px 8px rgba(0, 0, 0, 0.38),
+    0 24px 48px -16px rgba(0, 0, 0, 0.75);
+  --btn-hi: inset 0 1px 0 rgba(255, 255, 255, 0.34);
+
+  --sheen: linear-gradient(180deg, #211f1c 0%, #1c1a18 100%);
+  --ticket-sheen: linear-gradient(180deg, #24221e 0%, #1f1d1a 100%);
+  --edge-hi: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  --control-top: #2e2c29;
+  --control-bottom: #262421;
+  --control-ring: rgba(0, 0, 0, 0.5);
+  --control-ring-hover: rgba(0, 0, 0, 0.6);
+  --control-hi: rgba(255, 255, 255, 0.08);
+  --control-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 2px 6px -2px rgba(0, 0, 0, 0.4);
+  --control-press: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+
+  --action-top: #ff9568;
+  --action-rim: #b94a1c;
+  --action-glow: rgba(0, 0, 0, 0.55);
+
+  --field: #131210;
+  --well: #121110;
+  --well-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.04);
+  --field-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-
   --color-action: var(--action);
-  --color-action-strong: var(--action-strong);
-  --color-action-soft: var(--action-soft);
-
-  --color-ok: var(--ok);
-  --color-ok-soft: var(--ok-soft);
-  --color-warn: var(--warn);
-  --color-warn-soft: var(--warn-soft);
-  --color-danger: var(--danger);
-  --color-danger-soft: var(--danger-soft);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
-  scroll-behavior: auto;
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
-html,
 body {
   margin: 0;
-  padding: 0;
-}
-
-body {
-  min-height: 100%;
+  min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.6;
-  font-feature-settings: "ss01", "cv11";
+  font-size: 14px;
+  line-height: 20px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
 button,
@@ -171,72 +264,56 @@ textarea {
 }
 
 button {
-  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+button:disabled {
+  cursor: not-allowed;
 }
 
-h1,
-h2,
-h3,
-h4,
-p,
-figure {
-  margin: 0;
+img,
+svg {
+  display: block;
 }
 
-ul,
-ol {
-  margin: 0;
-  padding: 0;
+table {
+  font-variant-numeric: tabular-nums;
 }
 
 ::selection {
-  background: var(--action);
-  color: var(--action-ink);
+  background: var(--action-soft);
+  color: var(--ink);
 }
 
-:where(a, button, [role="button"], summary, input, select, textarea):focus-visible {
-  outline: 2px solid var(--action);
+:focus-visible {
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
-}
-
-/* Native date and number pickers follow the theme. */
-input[type="date"]::-webkit-calendar-picker-indicator {
-  opacity: 0.6;
-  cursor: pointer;
 }
 
 html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(0.85);
 }
 
-/* Thin, quiet scrollbars in both themes. */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
 
-/* Skip link: out of the layout until the first Tab. */
 .dz-skip {
   position: fixed;
   top: 12px;
-  left: 16px;
+  left: 12px;
   z-index: 100;
-  padding: 10px 14px;
-  border-radius: var(--r-sm);
+  padding: 8px 12px;
+  border-radius: var(--r-md);
   background: var(--ink);
   color: var(--bg);
-  font-size: 14px;
   font-weight: 500;
-  transform: translateY(-220%);
-  transition: transform var(--m-out) var(--ease);
+  transform: translateY(-160%);
+  transition: transform var(--d-fast) var(--ease);
 }
 
-.dz-skip:focus-visible {
+.dz-skip:focus {
   transform: none;
 }
 
@@ -244,113 +321,108 @@ html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
   position: absolute;
   width: 1px;
   height: 1px;
-  padding: 0;
   margin: -1px;
+  padding: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
 }
 
-/* Page entrance inside a workspace: the main column's blocks rise once, in order. */
+/* The one entrance: the page content fades and rises once, the first blocks a step apart. */
 @keyframes dz-rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes dz-settle {
-  from {
-    opacity: 0;
-    transform: scale(0.985) translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.dz-in {
-  animation: dz-rise 0.6s var(--ease-enter) both;
-}
-
-.dz-settle {
-  animation: dz-settle 0.8s var(--ease-enter) both;
 }
 
 .dz-stagger > * {
-  animation: dz-rise 0.55s var(--ease-enter) both;
+  animation: dz-rise var(--d-enter) var(--ease) both;
 }
 
-.dz-stagger > *:nth-child(1) { animation-delay: 0ms; }
-.dz-stagger > *:nth-child(2) { animation-delay: 50ms; }
-.dz-stagger > *:nth-child(3) { animation-delay: 100ms; }
-.dz-stagger > *:nth-child(4) { animation-delay: 150ms; }
-.dz-stagger > *:nth-child(5) { animation-delay: 200ms; }
-.dz-stagger > *:nth-child(6) { animation-delay: 250ms; }
-.dz-stagger > *:nth-child(n + 7) { animation-delay: 300ms; }
+.dz-stagger > :nth-child(2) {
+  animation-delay: 50ms;
+}
 
-/* Theme toggle glyphs: the sun shows in the dark theme (it switches to light), the moon in the
-   light theme. Both sit in one cell and swap with a short turn. */
+.dz-stagger > :nth-child(3) {
+  animation-delay: 100ms;
+}
+
+.dz-stagger > :nth-child(4) {
+  animation-delay: 150ms;
+}
+
+.dz-stagger > :nth-child(n + 5) {
+  animation-delay: 200ms;
+}
+
 .dz-theme-icons {
-  position: relative;
   display: inline-grid;
-  width: 18px;
-  height: 18px;
 }
 
-.dz-theme-icons > svg {
+.dz-theme-icons > * {
   grid-area: 1 / 1;
   transition:
-    opacity 260ms var(--ease),
-    transform 420ms var(--ease-enter);
+    opacity var(--d-menu) var(--ease),
+    transform var(--d-menu) var(--ease);
 }
 
-.dz-theme-sun {
+.dz-theme-moon {
   opacity: 0;
-  transform: rotate(-70deg) scale(0.6);
+  transform: rotate(-30deg) scale(0.8);
 }
 
 html[data-theme="dark"] .dz-theme-sun {
+  opacity: 0;
+  transform: rotate(30deg) scale(0.8);
+}
+
+html[data-theme="dark"] .dz-theme-moon {
   opacity: 1;
   transform: none;
 }
 
-html[data-theme="dark"] .dz-theme-moon {
-  opacity: 0;
-  transform: rotate(70deg) scale(0.6);
+/* Default look for the theme button; a module class passed to it wins. */
+:where([data-theme-toggle]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background-color var(--d-fast) var(--ease),
+    color var(--d-fast) var(--ease);
 }
 
-/* Theme switch: the new theme opens as a circle from the toggle (ThemeToggle.js sets the
-   centre); without View Transitions the colours simply change. */
+:where([data-theme-toggle]):hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-::view-transition-new(root) {
-  z-index: 2;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .dz-in,
-  .dz-settle,
-  .dz-stagger > * {
-    animation: none !important;
-  }
-
   *,
   *::before,
   *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -1,5 +1,5 @@
 import { formatEGP, formatNumber } from "@/lib/format";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 
 function SortHeader({ label, sortKey, sort, onSort, numeric = false }) {
   const active = sort.key === sortKey;

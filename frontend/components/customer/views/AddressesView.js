@@ -22,7 +22,7 @@ import {
 import { validateAddress } from "@/lib/customer-validation";
 import { formatEGP } from "@/lib/format";
 import { hasErrors } from "@/lib/validation";
-import styles from "@/app/partner/partner.module.css";
+import styles from "@/app/ui.module.css";
 import own from "@/app/customer/customer.module.css";
 
 function zoneOptions(zones) {
@@ -169,7 +169,6 @@ export default function AddressesView() {
 
   const header = (
     <PageHeader
-      eyebrow="Customer"
       title="My addresses"
       description="We deliver to your active address. Your cart and the businesses you see follow it."
     />
