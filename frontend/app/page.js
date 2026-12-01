@@ -57,6 +57,19 @@ const ZONES = [
   ["New Cairo", 30],
 ];
 
+// A headline whose words rise one after another out of their own line.
+function Words({ text }) {
+  const words = text.split(" ");
+  return words.map((word, index) => (
+    <span key={`${word}-${index}`}>
+      <span className={s.word}>
+        <span style={{ "--w": index }}>{word}</span>
+      </span>
+      {index < words.length - 1 ? " " : null}
+    </span>
+  ));
+}
+
 export default function HomePage() {
   return (
     <div className={s.page}>
@@ -92,7 +105,7 @@ export default function HomePage() {
           <div className={s.heroCopy}>
             <p className={s.kicker}>Maadi · Zamalek · New Cairo · Heliopolis</p>
             <h1 className={s.heroTitle} id="hero-title">
-              Local delivery from Cairo&apos;s restaurants and pharmacies
+              <Words text="Local delivery from Cairo's restaurants and pharmacies" />
             </h1>
             <p className={s.heroLead}>
               Fill one cart from several shops and pay once. Each shop prepares

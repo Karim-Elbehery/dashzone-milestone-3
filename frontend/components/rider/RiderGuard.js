@@ -1,25 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import Icon from "@/components/partner/Icon";
 import WorkspaceShell, {
+  SideCard,
+  SidePass,
   StateScreen,
   WorkspaceLoading,
   shellStyles as sh,
 } from "@/components/shell/WorkspaceShell";
 import { RiderSessionProvider } from "@/components/rider/RiderSession";
-import { getMe, logoutRider } from "@/lib/rider-api";
+import { getActiveDeliveries, getMe, getRiderProfile, logoutRider } from "@/lib/rider-api";
 
 const NAV = [
   { href: "/rider", label: "Home", icon: "grid", exact: true },
   { href: "/rider/deliveries", label: "Deliveries", icon: "route" },
+  { group: "Earnings" },
   { href: "/rider/performance", label: "Performance", icon: "trend" },
 ];
 
 export default function RiderGuard({ children }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [view, setView] = useState({
     status: "loading",
     me: null,
@@ -27,6 +31,26 @@ export default function RiderGuard({ children }) {
     userType: null,
   });
   const [attempt, setAttempt] = useState(0);
+  const [side, setSide] = useState({ profile: null, deliveries: [] });
+  const [sideTick, setSideTick] = useState(0);
+  const ready = view.status === "ready";
+  const refreshSide = useCallback(() => setSideTick((value) => value + 1), []);
+
+  // The shift card and the run ticket follow the rider between pages and after each action.
+  useEffect(() => {
+    if (!ready) return undefined;
+    let cancelled = false;
+    Promise.all([getRiderProfile(), getActiveDeliveries()]).then(([profile, deliveries]) => {
+      if (cancelled) return;
+      setSide((current) => ({
+        profile: profile.ok ? profile.data : current.profile,
+        deliveries: deliveries.ok ? deliveries.data || [] : current.deliveries,
+      }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, pathname, sideTick]);
 
   useEffect(() => {
     let cancelled = false;
@@ -129,13 +153,49 @@ export default function RiderGuard({ children }) {
     );
   }
 
+  const profile = side.profile;
+  const available = Boolean(profile?.is_available);
+  const run = side.deliveries.map((item) => ({
+    id: item.delivery_id,
+    no: item.delivery_id,
+    title: `${item.business_name} → ${item.customer_name}`,
+    sub: item.status === "Picked Up" ? "On the road" : "Collect from the business",
+    tone: item.status === "Picked Up" ? "action" : "warn",
+    live: item.status === "Picked Up",
+  }));
+
   return (
-    <RiderSessionProvider value={{ me: view.me, logout: handleLogout }}>
+    <RiderSessionProvider value={{ me: view.me, logout: handleLogout, refreshSide }}>
       <WorkspaceShell
         area="Rider"
         homeHref="/rider"
         nav={NAV}
         me={view.me}
+        context={
+          profile && (
+            <SideCard
+              label="Shift"
+              title={available ? "Taking orders" : "Off shift"}
+              status={available ? "On" : "Off"}
+              tone={available ? "ok" : "neutral"}
+              facts={[
+                ["Vehicle", profile.vehicle_type || "—"],
+                ["Plate", profile.plate_no || "—"],
+                ["Zone", profile.zone_name || "—"],
+              ]}
+              href="/rider"
+            />
+          )
+        }
+        pass={
+          <SidePass
+            title="Your run"
+            items={run}
+            empty={available ? "No deliveries assigned yet" : "Switch on to receive deliveries"}
+            href="/rider/deliveries"
+            linkText="Open deliveries"
+          />
+        }
         onLogout={handleLogout}
         mainId="rider-main"
       >

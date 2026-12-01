@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Icon from "@/components/partner/Icon";
 import WorkspaceShell, {
+  SidePass,
   StateScreen,
   WorkspaceLoading,
   shellStyles as sh,
 } from "@/components/shell/WorkspaceShell";
 import { CustomerSessionProvider } from "@/components/customer/CustomerSession";
-import { getCart, getMe, logoutCustomer } from "@/lib/customer-api";
+import { getCart, getMe, getOrders, logoutCustomer } from "@/lib/customer-api";
+import { ON_THE_WAY, relativeArrival } from "@/lib/customer-format";
 import { formatEGP } from "@/lib/format";
 import own from "@/app/customer/customer.module.css";
 
@@ -26,6 +28,27 @@ function cartCountOf(result) {
     (total, item) => total + Number(item.quantity || 0),
     0,
   );
+}
+
+// Orders with at least one part still on its way, newest first, for the sidebar ticket.
+function onTheWayOf(result) {
+  if (!result?.ok) return [];
+  return (result.data || [])
+    .filter((order) => order.status !== "Cancelled" && order.status !== "Delivered")
+    .filter((order) => (order.suborders || []).some((sub) => ON_THE_WAY.includes(sub.status)))
+    .sort((a, b) => String(b.order_date).localeCompare(String(a.order_date)))
+    .map((order) => {
+      const moving = (order.suborders || []).some((sub) => sub.status === "Picked Up");
+      const arrival = relativeArrival(order.estimated_arrival);
+      return {
+        id: order.order_id,
+        no: order.order_id,
+        title: (order.suborders || []).map((sub) => sub.business_name).join(", "),
+        sub: arrival ? `Arrives ${arrival}` : moving ? "Picked up" : "Being prepared",
+        tone: moving ? "action" : "warn",
+        live: moving,
+      };
+    });
 }
 
 function DeliverTo({ profile }) {
@@ -55,9 +78,24 @@ function DeliverTo({ profile }) {
 // customer sign-in page or asked to log out of their other account.
 export default function CustomerGuard({ children }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [view, setView] = useState({ status: "loading", me: null, message: null });
   const [cartCount, setCartCount] = useState(0);
+  const [onTheWay, setOnTheWay] = useState([]);
   const [attempt, setAttempt] = useState(0);
+  const ready = view.status === "ready";
+
+  // The sidebar ticket follows the orders as the customer moves between pages.
+  useEffect(() => {
+    if (!ready) return undefined;
+    let cancelled = false;
+    getOrders().then((result) => {
+      if (!cancelled) setOnTheWay(onTheWayOf(result));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, pathname]);
 
   useEffect(() => {
     let cancelled = false;
@@ -118,8 +156,9 @@ export default function CustomerGuard({ children }) {
   }, [router]);
 
   const refreshCart = useCallback(async () => {
-    const cart = await getCart();
+    const [cart, orders] = await Promise.all([getCart(), getOrders()]);
     setCartCount(cartCountOf(cart));
+    setOnTheWay(onTheWayOf(orders));
     return cart;
   }, []);
 
@@ -210,6 +249,7 @@ export default function CustomerGuard({ children }) {
       badgeLabel: "items in your cart",
     },
     { href: "/customer/orders", label: "My orders", icon: "receipt" },
+    { group: "Saved" },
     { href: "/customer/favorites", label: "Favorites", icon: "heart" },
     { href: "/customer/addresses", label: "Addresses", icon: "pin" },
     { href: "/customer/cards", label: "Cards", icon: "card" },
@@ -223,6 +263,15 @@ export default function CustomerGuard({ children }) {
         nav={nav}
         me={view.me}
         context={<DeliverTo profile={session.profile} />}
+        pass={
+          <SidePass
+            title="On the way"
+            items={onTheWay}
+            empty="Nothing on the way. Orders you place show here until they arrive"
+            href="/customer/orders"
+            linkText="Track your orders"
+          />
+        }
         onLogout={handleLogout}
         mainId="customer-main"
       >

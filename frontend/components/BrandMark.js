@@ -15,6 +15,7 @@ export default function BrandMark({ size = 20, className = "", tone = "accent" }
     >
       <path
         d="M5 18.5c0-3 2.2-4.6 5-4.6h3.6c2.8 0 5-1.7 5-4.6"
+        pathLength="1"
         stroke="currentColor"
         strokeWidth="2.2"
         strokeLinecap="round"

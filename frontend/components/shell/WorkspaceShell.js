@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import BrandMark from "@/components/BrandMark";
@@ -33,32 +33,172 @@ export function Avatar({ name, size = 28 }) {
   );
 }
 
+// A nav entry with `group` starts a new labelled group; every other entry is a link.
+function groupNav(nav) {
+  const groups = [{ label: null, items: [] }];
+  for (const item of nav) {
+    if (item.group) groups.push({ label: item.group, items: [] });
+    else groups[groups.length - 1].items.push(item);
+  }
+  return groups.filter((group) => group.items.length > 0);
+}
+
 function NavLinks({ nav, pathname, onNavigate }) {
+  const trackRef = useRef(null);
+  const pillRef = useRef(null);
+
+  // One pill marks the current page and glides to the next one when the page changes.
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    const pill = pillRef.current;
+    if (!track || !pill) return undefined;
+    const active = track.querySelector('[aria-current="page"]');
+    if (!active) {
+      pill.style.opacity = "0";
+      return undefined;
+    }
+    const top = active.getBoundingClientRect().top - track.getBoundingClientRect().top;
+    pill.style.height = `${active.offsetHeight}px`;
+    pill.style.transform = `translateY(${top}px)`;
+    pill.style.opacity = "1";
+    const frame = requestAnimationFrame(() => {
+      pill.dataset.ready = "";
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pathname]);
+
   return (
-    <ul className={s.navList}>
-      {nav.map((item) => {
-        const active = isActive(pathname, item);
-        return (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              onClick={onNavigate}
-              className={`${s.navLink} ${active ? s.navLinkActive : ""}`}
-              aria-current={active ? "page" : undefined}
-            >
-              <Icon name={item.icon} size={16} className={s.navIcon} />
-              <span className={s.navLabel}>{item.label}</span>
-              {item.badge ? (
-                <span className={s.navCount}>
-                  {item.badge}
-                  {item.badgeLabel && <span className="dz-sr"> {item.badgeLabel}</span>}
+    <div className={s.navTrack} ref={trackRef}>
+      <span className={s.navPill} ref={pillRef} aria-hidden="true" />
+      {groupNav(nav).map((group) => (
+    <div className={s.navGroup} key={group.label || "main"}>
+      {group.label && <p className={s.navGroupLabel}>{group.label}</p>}
+      <ul className={s.navList}>
+        {group.items.map((item) => {
+          const active = isActive(pathname, item);
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                onClick={onNavigate}
+                className={`${s.navLink} ${active ? s.navLinkActive : ""}`}
+                aria-current={active ? "page" : undefined}
+              >
+                <Icon name={item.icon} size={16} className={s.navIcon} />
+                <span className={s.navLabel}>{item.label}</span>
+                {item.badge ? (
+                  <span className={s.navCount}>
+                    {item.badge}
+                    {item.badgeLabel && <span className="dz-sr"> {item.badgeLabel}</span>}
+                  </span>
+                ) : null}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+      ))}
+    </div>
+  );
+}
+
+// A small card under the brand with the one fact that frames the workspace, like the
+// rider's shift or the partner's business status.
+export function SideCard({ label, title, status, tone = "neutral", facts = [], href }) {
+  const body = (
+    <>
+      <span className={s.sideCardHead}>
+        <span className={s.sideCardLabel}>{label}</span>
+        {status && (
+          <span className={s.sideStatus} data-tone={tone}>
+            {status}
+          </span>
+        )}
+      </span>
+      <span className={s.sideCardTitle}>{title}</span>
+      {facts.length > 0 && (
+        <span className={s.sideFacts}>
+          {facts.map(([name, value]) => (
+            <span className={s.sideFact} key={name}>
+              <span>{name}</span>
+              <span className={s.sideFactValue}>{value}</span>
+            </span>
+          ))}
+        </span>
+      )}
+    </>
+  );
+  return href ? (
+    <Link href={href} className={`${s.sideCard} ${s.sideCardLink}`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={s.sideCard}>{body}</div>
+  );
+}
+
+// The live ticket at the foot of the sidebar: what is in progress right now, with a
+// perforated tear above the link to the full list.
+export function SidePass({ title, count, items = [], empty, href, linkText }) {
+  return (
+    <section className={s.pass} aria-label={title}>
+      <div className={s.passHead}>
+        <span className={s.passTitle}>{title}</span>
+        <span className={s.passCount}>{String(count ?? items.length).padStart(2, "0")}</span>
+      </div>
+      {items.length === 0 ? (
+        <p className={s.passEmpty}>{empty}</p>
+      ) : (
+        <ul className={s.passList}>
+          {items.slice(0, 3).map((item) => (
+            <li className={s.passItem} key={item.id}>
+              <span className={s.passDot} data-tone={item.tone || "neutral"} data-live={item.live ? "" : undefined} aria-hidden="true" />
+              <span className={s.passText}>
+                <span className={s.passItemTitle}>
+                  {item.no != null && <span className={s.passNo}>#{item.no}</span>}
+                  {item.title}
                 </span>
-              ) : null}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+                {item.sub && <span className={s.passItemSub}>{item.sub}</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {href && (
+        <>
+          <span className={s.passTear} aria-hidden="true" />
+          <Link href={href} className={s.passLink}>
+            {linkText}
+            <Icon name="arrow" size={14} />
+          </Link>
+        </>
+      )}
+    </section>
+  );
+}
+
+// The masthead clock: the date, and the time with a colon that ticks with the seconds.
+function Clock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 15000);
+    return () => clearInterval(timer);
+  }, []);
+  const date = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const hours = String(now.getHours()).padStart(2, "0");
+  const minutes = String(now.getMinutes()).padStart(2, "0");
+  return (
+    <p className={s.mastDate}>
+      <span>{date}</span>
+      <span className={s.mastTime}>
+        <time dateTime={now.toISOString()}>
+          {hours}
+          <span className={s.tick}>:</span>
+          {minutes}
+        </time>
+      </span>
+    </p>
   );
 }
 
@@ -93,6 +233,7 @@ export default function WorkspaceShell({
   me,
   accountMeta,
   context,
+  pass,
   onLogout,
   mainId,
   children,
@@ -104,6 +245,7 @@ export default function WorkspaceShell({
   const toggleRef = useRef(null);
   const displayName = me?.name || me?.username || area;
   const meta = accountMeta || `@${me?.username}`;
+  const current = nav.find((item) => item.href && isActive(pathname, item));
 
   useEffect(() => {
     if (!open) return;
@@ -146,6 +288,8 @@ export default function WorkspaceShell({
           <NavLinks nav={nav} pathname={pathname} />
         </nav>
 
+        {pass && <div className={s.sidePass}>{pass}</div>}
+
         <div className={s.sidebarFoot}>
           <Account name={displayName} meta={meta} onLogout={onLogout} />
         </div>
@@ -179,6 +323,7 @@ export default function WorkspaceShell({
           <nav className={s.nav} aria-label={`${area} pages`}>
             <NavLinks nav={nav} pathname={pathname} onNavigate={closeSheet} />
           </nav>
+          {pass && <div className={s.sidePass}>{pass}</div>}
           <div className={s.sheetFoot}>
             <Account name={displayName} meta={meta} onLogout={onLogout} />
           </div>
@@ -186,6 +331,20 @@ export default function WorkspaceShell({
       )}
 
       <main className={s.content} id={mainId}>
+        <div className={s.masthead}>
+          <p className={s.crumbs}>
+            <Link href={homeHref} className={s.crumbLink}>
+              {area}
+            </Link>
+            {current && current.href !== homeHref && (
+              <>
+                <Icon name="chevronRight" size={14} className={s.crumbSep} />
+                <span className={s.crumbNow}>{current.label}</span>
+              </>
+            )}
+          </p>
+          <Clock />
+        </div>
         <div key={pathname} className={`${s.page} dz-stagger`}>
           {children}
         </div>

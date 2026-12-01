@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useAdmin } from "@/components/admin/AdminGuard";
 import Icon from "@/components/partner/Icon";
+import CountUp from "@/components/ui/CountUp";
 import { adminApi } from "@/lib/admin-api";
 import { daysAgoISO, formatEGP, formatNumber, todayISO } from "@/lib/format";
 import ui from "@/app/ui.module.css";
@@ -216,7 +218,7 @@ function DateFilters({ range, setRange, onApply, showDate = false }) {
 const initialPeriod = () => ({ from: daysAgoISO(30), to: todayISO(), date: todayISO() });
 
 export default function AdminWorkspace({ section }) {
-  const { me, superAdmin } = useAdmin();
+  const { me, superAdmin, refreshSide } = useAdmin();
   const [data, setData] = useState({});
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState(null);
@@ -238,7 +240,7 @@ export default function AdminWorkspace({ section }) {
     let calls;
     switch (section) {
       case "dashboard":
-        calls = { dashboard: adminApi.dashboard(), profile: adminApi.profile() };
+        calls = { dashboard: adminApi.dashboard(), profile: adminApi.profile(), pending: adminApi.pending(), zones: adminApi.zones() };
         break;
       case "businesses":
         calls = { pending: adminApi.pending(), businesses: adminApi.businesses(f), suspended: adminApi.suspended() };
@@ -299,6 +301,7 @@ export default function AdminWorkspace({ section }) {
     if (result.ok) {
       setForm({});
       reload();
+      refreshSide?.();
     }
   }
   function submit(event, fn) {
@@ -365,11 +368,15 @@ export default function AdminWorkspace({ section }) {
             </section>
           )}
           <div className={s.statGridFive}>
-            <Stat title="Active businesses" value={number(health?.active_businesses)} />
-            <Stat title="Available riders" value={number(health?.available_riders)} />
-            <Stat title="Orders today" value={number(health?.orders_today)} />
-            <Stat title="Average delivery" value={health?.avg_delivery_time_today != null ? `${health.avg_delivery_time_today} min` : "—"} detail="Today" />
-            <Stat title="Low ratings today" value={number(health?.low_ratings_today)} detail="Two stars or fewer" />
+            <Stat title="Active businesses" value={<CountUp value={health?.active_businesses} />} />
+            <Stat title="Available riders" value={<CountUp value={health?.available_riders} />} />
+            <Stat title="Orders today" value={<CountUp value={health?.orders_today} />} />
+            <Stat
+              title="Average delivery"
+              value={health?.avg_delivery_time_today != null ? <><CountUp value={health.avg_delivery_time_today} /> min</> : "—"}
+              detail="Today"
+            />
+            <Stat title="Low ratings today" value={<CountUp value={health?.low_ratings_today} />} detail="Two stars or fewer" />
           </div>
           <Panel title="Order reconciliation" note="Read-only">
             {mismatched.length > 0 && (
@@ -384,6 +391,73 @@ export default function AdminWorkspace({ section }) {
               emptyText="Every order matches its payment"
             />
           </Panel>
+          <div className={s.panelGrid}>
+            <section className={s.panel} aria-labelledby="queue-heading">
+              <div className={s.panelHead}>
+                <div>
+                  <h2 className={s.sectionTitle} id="queue-heading">
+                    Awaiting approval
+                  </h2>
+                  <p className={s.sectionText}>
+                    {asRows(data.pending).length === 1 ? "1 application" : `${asRows(data.pending).length} applications`} to decide
+                  </p>
+                </div>
+                <Link href="/admin/businesses" className={s.textLink}>
+                  Review <Icon name="arrow" size={14} />
+                </Link>
+              </div>
+              {asRows(data.pending).length === 0 ? (
+                <p className={s.panelEmpty}>No businesses are waiting for approval</p>
+              ) : (
+                <ul className={s.rowList}>
+                  {asRows(data.pending).slice(0, 5).map((row) => (
+                    <li className={s.row} key={row.business_id}>
+                      <span className={s.dot} aria-hidden="true" />
+                      <span className={s.rowMain}>
+                        <span className={s.rowTitle}>{row.business_name}</span>
+                        <span className={s.rowSub}>
+                          {[row.business_type, row.zone_name, row.partner_name].filter(Boolean).join(" · ")}
+                        </span>
+                      </span>
+                      <span className={`${s.badge} ${s.badgePending}`}>Pending</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+            <section className={s.panel} aria-labelledby="zones-heading">
+              <div className={s.panelHead}>
+                <div>
+                  <h2 className={s.sectionTitle} id="zones-heading">
+                    Zones
+                  </h2>
+                  <p className={s.sectionText}>The delivery fee set for each zone</p>
+                </div>
+                <Link href="/admin/zones" className={s.textLink}>
+                  Compare <Icon name="arrow" size={14} />
+                </Link>
+              </div>
+              {asRows(data.zones).length === 0 ? (
+                <p className={s.panelEmpty}>No zones yet</p>
+              ) : (
+                <ul className={s.rowList}>
+                  {asRows(data.zones).map((zone) => (
+                    <li
+                      className={`${s.row} ${profile?.zone_id === zone.zone_id ? s.rowMine : ""}`}
+                      key={zone.zone_id}
+                    >
+                      <Icon name="pin" size={16} className={s.rowIcon} />
+                      <span className={s.rowMain}>
+                        <span className={s.rowTitle}>{zone.zone_name}</span>
+                        {profile?.zone_id === zone.zone_id && <span className={s.rowSub}>Your zone</span>}
+                      </span>
+                      <span className={s.rowValue}>{formatEGP(zone.delivery_fee)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
         </>
       )}
 

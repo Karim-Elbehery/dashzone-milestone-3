@@ -103,8 +103,10 @@
 }
 
 .textLink {
+  flex-shrink: 0;
   text-decoration: none;
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .textLink svg {
@@ -2025,4 +2027,154 @@
     font-size: 24px;
     line-height: 28px;
   }
+}
+
+/* Columns that hold more than one panel */
+.panelStack {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.rowIcon {
+  flex: none;
+  color: var(--muted);
+}
+
+.rowMine .rowIcon {
+  color: var(--action);
+}
+
+/* Motion. One easing curve, short durations, transform and opacity only.
+   The global reduced-motion rule turns all of it off. */
+
+/* Cards in a stat row arrive one after another, then settle */
+.statGrid > *,
+.statGridThree > * {
+  animation: cardIn 520ms var(--ease) both;
+}
+
+.statGrid > :nth-child(2),
+.statGridThree > :nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.statGrid > :nth-child(3),
+.statGridThree > :nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.statGrid > :nth-child(4) {
+  animation-delay: 180ms;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Rows in a list fall into place top to bottom */
+.rowList > li {
+  animation: rowIn 420ms var(--ease) both;
+  animation-delay: calc(var(--row, 0) * 40ms + 120ms);
+}
+
+.rowList > li:nth-child(1) { --row: 0; }
+.rowList > li:nth-child(2) { --row: 1; }
+.rowList > li:nth-child(3) { --row: 2; }
+.rowList > li:nth-child(4) { --row: 3; }
+.rowList > li:nth-child(5) { --row: 4; }
+.rowList > li:nth-child(6) { --row: 5; }
+.rowList > li:nth-child(n + 7) { --row: 6; }
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Surfaces answer the pointer with a quiet step up in edge and shadow, never a jump */
+.statCard,
+.panel,
+.card {
+  transition:
+    border-color var(--d-menu) var(--ease),
+    box-shadow var(--d-menu) var(--ease);
+}
+
+.statCard:hover,
+.panel:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-2);
+}
+
+/* The figure in a stat card settles in with a slight blur, like a lens finding focus */
+.statValue {
+  animation: figureIn 700ms var(--ease) both;
+  animation-delay: 140ms;
+}
+
+@keyframes figureIn {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+/* Loading surfaces carry a slow light sweep, so a wait reads as work in progress */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--surface) 55%, transparent) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: sweep 1600ms var(--ease) infinite;
+  content: "";
+}
+
+@keyframes sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Primary actions: a single pass of light across the face on hover */
+.btnPrimary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btnPrimary::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0ms;
+  pointer-events: none;
+  content: "";
+}
+
+.btnPrimary:hover:not(:disabled)::after {
+  transform: translateX(120%);
+  transition: transform 700ms var(--ease);
 }

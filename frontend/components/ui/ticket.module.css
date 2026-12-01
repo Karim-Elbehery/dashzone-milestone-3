@@ -228,3 +228,81 @@
   font-size: 12px;
   line-height: 16px;
 }
+
+/* Motion. The ticket prints in top first, its lines arrive one by one, and a stage that is
+   in progress shows movement. The global reduced-motion rule turns it all off. */
+.ticket {
+  animation: print 900ms var(--ease) 260ms backwards;
+}
+
+@keyframes print {
+  from {
+    opacity: 0;
+    clip-path: inset(-48px -48px 100% -48px);
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-48px -48px -48px -48px);
+    transform: none;
+  }
+}
+
+.line,
+.tear,
+.total,
+.stages {
+  animation: lineIn 460ms var(--ease) backwards;
+}
+
+.line:nth-child(1) { animation-delay: 620ms; }
+.line:nth-child(2) { animation-delay: 700ms; }
+.line:nth-child(3) { animation-delay: 780ms; }
+.line:nth-child(n + 4) { animation-delay: 860ms; }
+.tear { animation-delay: 900ms; }
+.total { animation-delay: 960ms; }
+.stages { animation-delay: 1040ms; }
+
+@keyframes lineIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* The live stage: light travels along its bar, left to right, like the rider on the road */
+.stages .now::before {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, #ffffff 55%, transparent) 50%,
+      transparent 100%
+    )
+    no-repeat,
+    var(--action);
+  background-size: 40% 100%, 100% 100%;
+  background-position: -60% 0, 0 0;
+  animation: transit 2200ms var(--ease) 1400ms infinite;
+}
+
+@keyframes transit {
+  to {
+    background-position: 160% 0, 0 0;
+  }
+}
+
+/* A status that is happening now sends out a soft ring */
+.status[data-tone="action"]::before {
+  animation: statusPing 2400ms var(--ease) 1200ms infinite;
+}
+
+@keyframes statusPing {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}

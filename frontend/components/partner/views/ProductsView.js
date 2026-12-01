@@ -7,6 +7,7 @@ import EmptyState from "@/components/partner/EmptyState";
 import Icon from "@/components/partner/Icon";
 import LoadingBlock from "@/components/partner/LoadingBlock";
 import PageHeader from "@/components/partner/PageHeader";
+import { usePartnerSession } from "@/components/partner/PartnerSession";
 import ProductFormDialog from "@/components/partner/ProductFormDialog";
 import ProductTable from "@/components/partner/ProductTable";
 import PromotionDialog from "@/components/partner/PromotionDialog";
@@ -24,6 +25,7 @@ import styles from "@/app/ui.module.css";
 
 export default function ProductsView() {
   const router = useRouter();
+  const { refreshSide } = usePartnerSession();
   const [view, setView] = useState({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [banner, setBanner] = useState(null);
@@ -113,6 +115,7 @@ export default function ProductsView() {
 
   function updateProducts(products) {
     setView((current) => ({ ...current, products: products || [] }));
+    refreshSide?.();
   }
 
   function openAddDialog() {

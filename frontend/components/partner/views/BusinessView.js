@@ -9,6 +9,7 @@ import Icon from "@/components/partner/Icon";
 import LoadingBlock from "@/components/partner/LoadingBlock";
 import Modal from "@/components/partner/Modal";
 import PageHeader from "@/components/partner/PageHeader";
+import { usePartnerSession } from "@/components/partner/PartnerSession";
 import StatusBanner from "@/components/partner/StatusBanner";
 import {
   getMyBusiness,
@@ -20,6 +21,7 @@ import styles from "@/app/ui.module.css";
 
 export default function BusinessView() {
   const router = useRouter();
+  const { refreshSide } = usePartnerSession();
   const [view, setView] = useState({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [banner, setBanner] = useState(null);
@@ -65,6 +67,7 @@ export default function BusinessView() {
   }, [router, attempt]);
 
   async function refreshBusiness() {
+    refreshSide?.();
     const result = await getMyBusiness();
     if (result.status === 401) {
       router.replace("/partner/login");

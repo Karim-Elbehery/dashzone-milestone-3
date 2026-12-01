@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import PageHeader from "@/components/rider/PageHeader";
 import StatusBanner from "@/components/rider/StatusBanner";
 import Icon from "@/components/partner/Icon";
+import { useRiderSession } from "@/components/rider/RiderSession";
 import {
   getActiveDeliveries,
   markDelivered,
@@ -22,6 +23,7 @@ function formatTime(value) {
 const STAGES = ["Assigned", "Picked Up", "Delivered"];
 
 export default function DeliveriesView() {
+  const { refreshSide } = useRiderSession();
   const [deliveries, setDeliveries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
@@ -58,6 +60,7 @@ export default function DeliveriesView() {
 
     setBanner({ tone: "success", title: result.message });
     await load();
+    refreshSide?.();
   }
 
   return (

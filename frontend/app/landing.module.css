@@ -113,7 +113,48 @@
 .heroCopy {
   display: grid;
   justify-items: start;
-  animation: rise 520ms var(--ease) both;
+}
+
+.heroCopy > :not(h1) {
+  animation: rise 640ms var(--ease) both;
+}
+
+.kicker {
+  animation-delay: 40ms;
+}
+
+.heroCopy > .heroLead {
+  animation-delay: 420ms;
+}
+
+.heroCopy > .heroActions {
+  animation-delay: 500ms;
+}
+
+.heroCopy > .heroFact {
+  animation-delay: 580ms;
+}
+
+/* Each word of the headline rises out of its own line */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+  vertical-align: top;
+}
+
+.word > span {
+  display: inline-block;
+  animation: wordUp 860ms var(--ease) both;
+  animation-delay: calc(var(--w) * 45ms + 80ms);
+}
+
+@keyframes wordUp {
+  from {
+    opacity: 0;
+    transform: translateY(105%);
+  }
 }
 
 .kicker {
@@ -624,6 +665,116 @@
   }
 }
 
+/* Scroll story: sections settle into place as they enter the window, and the route line
+   draws itself along the top of the order flow. Browsers without scroll timelines show
+   everything at rest. */
+.flow {
+  position: relative;
+}
+
+.flow::before {
+  position: absolute;
+  top: -1.5px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--action);
+  transform: scaleX(0);
+  transform-origin: left;
+  content: "";
+}
+
+.flowIndex {
+  position: relative;
+}
+
+.role {
+  transition:
+    border-color var(--d-menu) var(--ease),
+    box-shadow var(--d-menu) var(--ease);
+}
+
+.role:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-2);
+}
+
+.rolePoints svg {
+  transition: color var(--d-menu) var(--ease);
+}
+
+.role:hover .rolePoints svg {
+  color: var(--action);
+}
+
+.zoneList b {
+  transition: color var(--d-fast) var(--ease);
+}
+
+.zoneList li:hover b {
+  color: var(--action);
+}
+
+@supports (animation-timeline: view()) {
+  .flow::before {
+    animation: routeLine linear both;
+    animation-timeline: view();
+    animation-range: entry 40% cover 50%;
+  }
+
+  .sectionHead,
+  .flowStep,
+  .stat,
+  .zones,
+  .role,
+  .closeTitle,
+  .closeActions {
+    animation: settle linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+
+  .flowStep:nth-child(2),
+  .stat:nth-child(2),
+  .role:nth-child(2) {
+    animation-range: entry 8% entry 78%;
+  }
+
+  .flowStep:nth-child(3),
+  .stat:nth-child(3),
+  .role:nth-child(3) {
+    animation-range: entry 16% entry 86%;
+  }
+
+  .flowStep:nth-child(4),
+  .stat:nth-child(4),
+  .role:nth-child(4) {
+    animation-range: entry 24% entry 94%;
+  }
+
+  .closeActions {
+    animation-range: entry 10% entry 80%;
+  }
+}
+
+@keyframes routeLine {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (max-width: 1100px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
@@ -753,8 +904,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .heroCopy,
-  .heroVisual {
+  .heroCopy > *,
+  .word > span,
+  .heroVisual,
+  .flow::before,
+  .sectionHead,
+  .flowStep,
+  .stat,
+  .zones,
+  .role,
+  .closeTitle,
+  .closeActions {
     animation: none;
   }
 

@@ -61,6 +61,7 @@ export default function OrderTicket({
             <li
               key={name}
               className={index < stage ? s.done : index === stage ? s.now : undefined}
+              data-now={index === stage ? "" : undefined}
             >
               {name}
             </li>

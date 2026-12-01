@@ -5,13 +5,26 @@ import Link from "next/link";
 import PageHeader from "@/components/rider/PageHeader";
 import StatusBanner from "@/components/rider/StatusBanner";
 import Icon from "@/components/partner/Icon";
+import CountUp from "@/components/ui/CountUp";
+import { useRiderSession } from "@/components/rider/RiderSession";
 import {
   getActiveDeliveries,
+  getRiderEarnings,
+  getRiderHistory,
   getRiderProfile,
+  getRiderRating,
   setRiderAvailability,
 } from "@/lib/rider-api";
-import { formatNumber } from "@/lib/format";
+import { daysAgoISO, formatEGP, formatNumber, formatRating, todayISO } from "@/lib/format";
 import styles from "@/components/rider/styles";
+
+function formatWhen(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
 
 function AvailabilitySwitch({ available, busy, onToggle }) {
   return (
@@ -33,21 +46,31 @@ function AvailabilitySwitch({ available, busy, onToggle }) {
 }
 
 export default function RiderHomeView() {
+  const { refreshSide } = useRiderSession();
   const [profile, setProfile] = useState(null);
   const [deliveries, setDeliveries] = useState([]);
+  const [week, setWeek] = useState(null);
+  const [recent, setRecent] = useState([]);
+  const [rating, setRating] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState(null);
 
   async function load() {
     setLoading(true);
-    const [profileResult, deliveryResult] = await Promise.all([
+    const [profileResult, deliveryResult, weekResult, historyResult, ratingResult] = await Promise.all([
       getRiderProfile(),
       getActiveDeliveries(),
+      getRiderEarnings(daysAgoISO(7), todayISO()),
+      getRiderHistory(daysAgoISO(30), todayISO()),
+      getRiderRating(),
     ]);
 
     if (profileResult.ok) setProfile(profileResult.data);
     if (deliveryResult.ok) setDeliveries(deliveryResult.data || []);
+    if (weekResult.ok) setWeek(weekResult.data);
+    if (historyResult.ok) setRecent(historyResult.data || []);
+    if (ratingResult.ok) setRating(ratingResult.data);
 
     const failed = [profileResult, deliveryResult].find((result) => !result.ok);
     if (failed) {
@@ -74,10 +97,20 @@ export default function RiderHomeView() {
 
     setProfile((current) => ({ ...current, is_available: next }));
     setBanner({ tone: "success", title: result.message });
+    refreshSide?.();
   }
 
   const available = Boolean(profile?.is_available);
   const pickedUp = deliveries.filter((item) => item.status === "Picked Up").length;
+  const weekHistory = recent.filter((item) => {
+    const date = new Date(item.assigned_at);
+    return !Number.isNaN(date.getTime()) && date >= new Date(`${daysAgoISO(7)}T00:00:00`);
+  });
+  const timed = weekHistory
+    .filter((item) => item.status === "Delivered")
+    .map((item) => Number(item.tracking_time))
+    .filter((value) => Number.isFinite(value) && value > 0);
+  const averageTime = timed.length ? Math.round(timed.reduce((sum, value) => sum + value, 0) / timed.length) : null;
 
   return (
     <>
@@ -116,12 +149,12 @@ export default function RiderHomeView() {
           <div className={styles.statGridThree}>
             <div className={styles.statCard}>
               <span className={styles.statLabel}>Active deliveries</span>
-              <span className={styles.statValue}>{formatNumber(deliveries.length)}</span>
+              <span className={styles.statValue}><CountUp value={deliveries.length} /></span>
               <span className={styles.statFoot}>Assigned or picked up</span>
             </div>
             <div className={styles.statCard}>
               <span className={styles.statLabel}>On the road</span>
-              <span className={styles.statValue}>{formatNumber(pickedUp)}</span>
+              <span className={styles.statValue}><CountUp value={pickedUp} /></span>
               <span className={styles.statFoot}>Picked up, not yet delivered</span>
             </div>
             <div className={styles.statCard}>
@@ -170,6 +203,87 @@ export default function RiderHomeView() {
               </ul>
             )}
           </section>
+
+          <div className={`${styles.section} ${styles.panelGrid}`}>
+            <section className={styles.panel} aria-labelledby="recent-heading">
+              <div className={styles.panelHead}>
+                <div>
+                  <h2 className={styles.sectionTitle} id="recent-heading">
+                    Recent deliveries
+                  </h2>
+                  <p className={styles.sectionText}>Your last finished runs, past 30 days</p>
+                </div>
+                <Link href="/rider/performance" className={styles.textLink}>
+                  History <Icon name="arrow" size={14} />
+                </Link>
+              </div>
+              {recent.length === 0 ? (
+                <p className={styles.panelEmpty}>No finished deliveries in the past 30 days</p>
+              ) : (
+                <ul className={styles.rowList}>
+                  {recent.slice(0, 5).map((item) => (
+                    <li className={styles.row} key={item.delivery_id}>
+                      <span
+                        className={`${styles.dot} ${item.status === "Delivered" ? styles.dotOn : ""}`}
+                        aria-hidden="true"
+                      />
+                      <span className={styles.rowMain}>
+                        <span className={styles.rowTitle}>
+                          <span className={styles.ticketNo}>#{item.order_id}</span> {item.business_name}
+                        </span>
+                        <span className={styles.rowSub}>
+                          {item.status === "Delivered" ? `Delivered ${formatWhen(item.delivered_at)}` : "Cancelled"}
+                        </span>
+                      </span>
+                      <span className={styles.rowValue}>
+                        {item.status === "Delivered" && item.tracking_time != null ? `${item.tracking_time} min` : "—"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className={styles.panel} aria-labelledby="week-heading">
+              <div className={styles.panelHead}>
+                <div>
+                  <h2 className={styles.sectionTitle} id="week-heading">
+                    This week
+                  </h2>
+                  <p className={styles.sectionText}>The last 7 days, up to today</p>
+                </div>
+              </div>
+              <dl className={styles.weekList}>
+                <div className={styles.weekLine}>
+                  <dt>Earnings</dt>
+                  <dd><CountUp value={week?.total_earnings ?? 0} format={formatEGP} /></dd>
+                </div>
+                <div className={styles.weekLine}>
+                  <dt>Completed deliveries</dt>
+                  <dd><CountUp value={week?.completed_deliveries ?? 0} /></dd>
+                </div>
+                <div className={styles.weekLine}>
+                  <dt>Average delivery time</dt>
+                  <dd>{averageTime == null ? "—" : <><CountUp value={averageTime} /> min</>}</dd>
+                </div>
+                <div className={styles.weekLine}>
+                  <dt>Your rating, all time</dt>
+                  <dd>
+                    {rating?.avg_rating != null ? (
+                      <>
+                        <CountUp value={rating.avg_rating} format={formatRating} /> / 5
+                      </>
+                    ) : (
+                      "—"
+                    )}
+                  </dd>
+                </div>
+              </dl>
+              <p className={styles.weekFoot}>
+                You keep 80% of each delivery fee. {formatNumber(rating?.ratings_count || 0)} customers have rated you
+              </p>
+            </section>
+          </div>
         </>
       )}
     </>

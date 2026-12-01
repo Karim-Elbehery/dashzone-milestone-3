@@ -1,9 +1,10 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Icon from "@/components/partner/Icon";
 import WorkspaceShell, {
+  SidePass,
   StateScreen,
   WorkspaceLoading,
   shellStyles as sh,
@@ -19,16 +20,49 @@ export function useAdmin() {
 
 const NAV = [
   { href: "/admin", label: "Overview", icon: "grid", exact: true },
+  { group: "Manage" },
   { href: "/admin/businesses", label: "Businesses", icon: "store" },
   { href: "/admin/governance", label: "People and vouchers", icon: "users" },
   { href: "/admin/zones", label: "Zones", icon: "map" },
+  { group: "Reports" },
   { href: "/admin/insights", label: "Insights", icon: "trend" },
 ];
 
 export default function AdminGuard({ children }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [state, setState] = useState({ loading: true, me: null, error: null });
   const [retry, setRetry] = useState(0);
+  const [attention, setAttention] = useState([]);
+  const [sideTick, setSideTick] = useState(0);
+  const ready = !state.loading && !state.error && Boolean(state.me);
+
+  // What needs a decision: applications waiting for approval and payments that do not add up.
+  useEffect(() => {
+    if (!ready) return undefined;
+    let cancelled = false;
+    Promise.all([adminApi.pending(), adminApi.dashboard()]).then(([pending, dashboard]) => {
+      if (cancelled) return;
+      const applications = (pending.ok && Array.isArray(pending.data) ? pending.data : []).map((row) => ({
+        id: `biz-${row.business_id}`,
+        title: row.business_name,
+        sub: [row.business_type, row.zone_name, "awaiting approval"].filter(Boolean).join(" · "),
+        tone: "warn",
+      }));
+      const mismatched = dashboard.ok && Array.isArray(dashboard.data?.mismatched_orders) ? dashboard.data.mismatched_orders : [];
+      const payments = mismatched.map((row) => ({
+        id: `order-${row.order_id}`,
+        no: row.order_id,
+        title: "Payment does not match",
+        sub: "Order total and payment differ",
+        tone: "danger",
+      }));
+      setAttention([...payments, ...applications]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, pathname, sideTick]);
 
   useEffect(() => {
     let alive = true;
@@ -87,13 +121,22 @@ export default function AdminGuard({ children }) {
   const zone = me?.profile?.zone_name;
 
   return (
-    <AdminContext.Provider value={{ me, superAdmin }}>
+    <AdminContext.Provider value={{ me, superAdmin, refreshSide: () => setSideTick((n) => n + 1) }}>
       <WorkspaceShell
         area="Admin"
         homeHref="/admin"
         nav={NAV}
         me={me}
         accountMeta={zone ? `${role} · ${zone}` : role}
+        pass={
+          <SidePass
+            title="Needs attention"
+            items={attention}
+            empty="Nothing waiting. Every application is decided and every payment matches"
+            href={attention.some((item) => item.no == null) ? "/admin/businesses" : "/admin"}
+            linkText={attention.some((item) => item.no == null) ? "Review applications" : "See reconciliation"}
+          />
+        }
         onLogout={logout}
         mainId="main-content"
       >

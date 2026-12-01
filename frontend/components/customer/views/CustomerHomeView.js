@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Icon from "@/components/partner/Icon";
 import { useCustomerSession } from "@/components/customer/CustomerSession";
 import ProductTile from "@/components/customer/ProductTile";
+import CountUp from "@/components/ui/CountUp";
 import LoadingBlock from "@/components/partner/LoadingBlock";
 import PageHeader from "@/components/partner/PageHeader";
 import StatusBanner from "@/components/partner/StatusBanner";
@@ -102,6 +103,9 @@ export default function CustomerHomeView() {
     .filter((order) => (order.suborders || []).some((sub) => ON_THE_WAY.includes(sub.status)))
     .sort((a, b) => String(b.order_date).localeCompare(String(a.order_date)));
   const delivered = orders.filter((order) => order.status === "Delivered").length;
+  const past = orders
+    .filter((order) => order.status === "Delivered" || order.status === "Cancelled")
+    .sort((a, b) => String(b.order_date).localeCompare(String(a.order_date)));
   const blacklisted = profile.account_status === "Blacklisted";
 
   return (
@@ -143,13 +147,13 @@ export default function CustomerHomeView() {
         <div className={styles.statGridThree}>
           <div className={styles.statCard}>
             <span className={styles.statLabel}>Wallet balance</span>
-            <span className={styles.statValue}>{formatEGP(profile.wallet_balance)}</span>
+            <span className={styles.statValue}><CountUp value={profile.wallet_balance} format={formatEGP} /></span>
             <span className={styles.statFoot}>Pay with Wallet at checkout</span>
           </div>
           <div className={styles.statCard}>
             <span className={styles.statLabel}>Cart</span>
             <span className={styles.statValue}>
-              {formatNumber(cartUnits)}
+              <CountUp value={cartUnits} />
               <span className={styles.statUnit}>{pluralize(cartUnits, "item", "items")}</span>
             </span>
             <span className={styles.statFoot}>
@@ -165,7 +169,7 @@ export default function CustomerHomeView() {
           <div className={styles.statCard}>
             <span className={styles.statLabel}>Orders</span>
             <span className={styles.statValue}>
-              {formatNumber(onTheWay.length)}
+              <CountUp value={onTheWay.length} />
               <span className={styles.statUnit}>on the way</span>
             </span>
             <span className={styles.statFoot}>
@@ -175,7 +179,7 @@ export default function CustomerHomeView() {
         </div>
       </section>
 
-      <div className={`${styles.section} ${onTheWay.length > 0 ? styles.panelGrid : ""}`}>
+      <div className={`${styles.section} ${styles.panelGrid}`}>
         <section className={styles.panel} aria-labelledby="rec-heading">
           <div className={styles.panelHead}>
             <div>
@@ -204,13 +208,14 @@ export default function CustomerHomeView() {
             </p>
           ) : (
             <div className={own.panelProducts}>
-              {recommended.slice(0, onTheWay.length > 0 ? 4 : 6).map((product) => (
+              {recommended.slice(0, 4).map((product) => (
                 <ProductTile key={product.product_id} product={product} onMessage={setMessage} />
               ))}
             </div>
           )}
         </section>
 
+        <div className={styles.panelStack}>
         {onTheWay.length > 0 && (
           <section className={styles.panel} aria-labelledby="way-heading">
             <div className={styles.panelHead}>
@@ -246,6 +251,47 @@ export default function CustomerHomeView() {
             </ul>
           </section>
         )}
+
+          <section className={styles.panel} aria-labelledby="past-heading">
+            <div className={styles.panelHead}>
+              <div>
+                <h2 className={styles.sectionTitle} id="past-heading">
+                  Recent orders
+                </h2>
+                <p className={styles.sectionText}>
+                  {formatNumber(past.length)} finished {pluralize(past.length, "order", "orders")}
+                </p>
+              </div>
+              <Link href="/customer/orders" className={styles.textLink}>
+                Reorder <Icon name="arrow" size={14} />
+              </Link>
+            </div>
+            {past.length === 0 ? (
+              <p className={styles.panelEmpty}>Orders you finish show here, ready to reorder</p>
+            ) : (
+              <ul className={styles.rowList}>
+                {past.slice(0, 4).map((order) => (
+                  <li className={styles.row} key={order.order_id}>
+                    <span
+                      className={`${styles.dot} ${order.status === "Delivered" ? styles.dotOn : ""}`}
+                      aria-hidden="true"
+                    />
+                    <span className={styles.rowMain}>
+                      <span className={styles.rowTitle}>
+                        <span className={styles.ticketNo}>#{order.order_id}</span>{" "}
+                        {(order.suborders || []).map((sub) => sub.business_name).join(", ")}
+                      </span>
+                      <span className={styles.rowSub}>
+                        {order.status} · {formatDateTime(order.order_date)}
+                      </span>
+                    </span>
+                    <span className={styles.rowValue}>{formatEGP(order.total_amount)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
     </>
   );

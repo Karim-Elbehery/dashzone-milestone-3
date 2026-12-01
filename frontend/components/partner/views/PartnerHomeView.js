@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Icon from "@/components/partner/Icon";
+import FeedbackSummary from "@/components/partner/FeedbackSummary";
+import CountUp from "@/components/ui/CountUp";
 import LoadingBlock from "@/components/partner/LoadingBlock";
 import PageHeader from "@/components/partner/PageHeader";
 import StatusBadge from "@/components/partner/StatusBadge";
@@ -309,25 +311,25 @@ export default function PartnerHomeView() {
       <div className={styles.statGrid}>
         <div className={styles.statCard}>
           <span className={styles.statLabel}>Revenue, last 30 days</span>
-          <span className={styles.statValue}>{formatEGP(totalRevenue)}</span>
+          <span className={styles.statValue}><CountUp value={totalRevenue} format={formatEGP} /></span>
           <span className={styles.statFoot}>
             From {pluralize(sales.length, "product", "products")}
           </span>
         </div>
         <div className={styles.statCard}>
           <span className={styles.statLabel}>Units sold, last 30 days</span>
-          <span className={styles.statValue}>{formatNumber(totalUnits)}</span>
+          <span className={styles.statValue}><CountUp value={totalUnits} /></span>
           <span className={styles.statFoot}>Across the whole menu</span>
         </div>
         <div className={styles.statCard}>
           <span className={styles.statLabel}>Products listed</span>
-          <span className={styles.statValue}>{formatNumber(products.length)}</span>
+          <span className={styles.statValue}><CountUp value={products.length} /></span>
           <span className={styles.statFoot}>{available} available now</span>
         </div>
         <div className={styles.statCard}>
           <span className={styles.statLabel}>Delivery time</span>
           <span className={styles.statValue}>
-            {business.expected_delivery_time}
+            <CountUp value={business.expected_delivery_time} />
             <span className={styles.statUnit}>min</span>
           </span>
           <span className={styles.statFoot}>
@@ -337,7 +339,10 @@ export default function PartnerHomeView() {
       </div>
 
       <div className={`${styles.section} ${styles.panelGrid}`}>
-        <BestSellers sales={sales} />
+        <div className={styles.panelStack}>
+          <BestSellers sales={sales} />
+          <FeedbackSummary feedback={performance?.feedback} />
+        </div>
         <Menu products={products} />
       </div>
     </>
