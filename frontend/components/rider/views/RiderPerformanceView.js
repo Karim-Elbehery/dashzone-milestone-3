@@ -82,6 +82,8 @@ export default function RiderPerformanceView() {
   }
 
   const ratingsCount = Number(rating?.ratings_count) || 0;
+  const timed = history.map((item) => Number(item.tracking_time)).filter((value) => Number.isFinite(value) && value > 0);
+  const averageTime = timed.length ? Math.round(timed.reduce((sum, value) => sum + value, 0) / timed.length) : null;
   const topStar = Math.max(...STARS.map(([, key]) => Number(rating?.[key]) || 0), 1);
 
   return (
@@ -127,7 +129,7 @@ export default function RiderPerformanceView() {
         </div>
       ) : (
         <>
-          <div className={styles.statGridThree}>
+          <div className={styles.statGrid}>
             <div className={styles.statCard}>
               <span className={styles.statLabel}>Your earnings</span>
               <span className={styles.statValue}>{formatEGP(earnings?.total_earnings)}</span>
@@ -139,6 +141,18 @@ export default function RiderPerformanceView() {
               <span className={styles.statLabel}>Completed deliveries</span>
               <span className={styles.statValue}>{formatNumber(earnings?.completed_deliveries)}</span>
               <span className={styles.statFoot}>In the selected period</span>
+            </div>
+            <div className={styles.statCard}>
+              <span className={styles.statLabel}>Average delivery time</span>
+              <span className={styles.statValue}>
+                {averageTime == null ? "—" : formatNumber(averageTime)}
+                {averageTime != null && <span className={styles.statUnit}>min</span>}
+              </span>
+              <span className={styles.statFoot}>
+                {timed.length
+                  ? `Fastest ${Math.min(...timed)} min, slowest ${Math.max(...timed)} min`
+                  : "No timed deliveries in this period"}
+              </span>
             </div>
             <div className={styles.statCard}>
               <span className={styles.statLabel}>Average rating</span>

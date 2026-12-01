@@ -19,6 +19,13 @@ const sections = {
   insights: ["Insights", "Revenue, rider rankings and business ratings"],
 };
 const number = (value) => (value == null ? "—" : formatNumber(value));
+const initials = (name = "") =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
 const label = (key) => key.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 const empty = (value) => (value == null || value === "" ? "—" : String(value));
 const asRows = (value) => (Array.isArray(value) ? value : []);
@@ -302,6 +309,7 @@ export default function AdminWorkspace({ section }) {
   const [title, description] = sections[section] || sections.dashboard;
   const health = data.dashboard?.health;
   const mismatched = asRows(data.dashboard?.mismatched_orders);
+  const profile = Array.isArray(data.profile) ? data.profile[0] : data.profile;
 
   return (
     <>
@@ -333,6 +341,29 @@ export default function AdminWorkspace({ section }) {
 
       {!loading && section === "dashboard" && (
         <>
+          {profile && (
+            <section className={s.profileCard} aria-label="Your admin account">
+              <span className={s.profileAvatar} aria-hidden="true">
+                {initials(profile.admin_name)}
+              </span>
+              <div className={s.profileText}>
+                <p className={s.profileName}>{profile.admin_name}</p>
+                <p className={s.profileRole}>
+                  {profile.role === "Super Admin" ? "Manages every zone and all admin tools" : "Manages the businesses and riders of one zone"}
+                </p>
+              </div>
+              <dl className={s.profileFacts}>
+                <div>
+                  <dt>Role</dt>
+                  <dd>{profile.role}</dd>
+                </div>
+                <div>
+                  <dt>Zone</dt>
+                  <dd>{profile.zone_name || "All zones"}</dd>
+                </div>
+              </dl>
+            </section>
+          )}
           <div className={s.statGridFive}>
             <Stat title="Active businesses" value={number(health?.active_businesses)} />
             <Stat title="Available riders" value={number(health?.available_riders)} />
